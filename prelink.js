@@ -5,8 +5,9 @@
 // A cold browser used to spend 20-24 s of the boot blocked on the GPU process:
 // Godot compiles a program and draws with it in the same frame, so every first
 // link held the page until it was done, one at a time. This links the same
-// programs first, in a Worker on its own OffscreenCanvas context, many at once
-// with KHR_parallel_shader_compile, asking only COMPLETION_STATUS (which never
+// programs first, in a Worker on its own OffscreenCanvas context, several at
+// once (half the machine's cores, at most 8: inFlightFor) with
+// KHR_parallel_shader_compile, asking only COMPLETION_STATUS (which never
 // waits). Chrome's program cache belongs to the GPU process, so the engine's
 // context finds them there. Nothing of it runs on the page's thread: parsing
 // the manifest, rebuilding the sources and every WebGL call are the Worker's.
@@ -69,10 +70,22 @@
 		});
 	}
 
+	// How many programs to have in flight at once: half the machine's logical
+	// processors, at most 8 (docs/LOAD_SMOOTHNESS_AUDIT.md, L1). Every program
+	// in flight is a compile in the GPU process, which takes a thread of its pool
+	// -- about as wide as the machine -- and a core: 64 at once had 13 to 18 of
+	// 32 threads compiling (measured), so a four-thread laptop had every core
+	// taken and the whole machine stood still, the game's own thread and the
+	// mouse included. Half the cores leaves the rest to the page and the system,
+	// and leaves the pool a free thread for the engine's own links (`bounded`);
+	// 8 stays under the 14 threads the pool reached on a 32-thread machine.
+	function inFlightFor(processors) {
+		const count = Math.floor(Number(processors) || 4);
+		return Math.max(1, Math.min(8, Math.floor(count / 2)));
+	}
+
 	// The Worker. Self-contained: it is sent as source, with decode beside it.
 	function work(decode) {
-		// At most this many programs in flight at once.
-		const IN_FLIGHT = 64;
 		const POLL_MS = 16;
 		const COMPLETION_STATUS = 0x91B1;
 		const report = function (state) {
@@ -80,6 +93,8 @@
 		};
 		onmessage = function (event) {
 			const url = event.data.url;
+			// At most this many programs in flight at once (inFlightFor).
+			const IN_FLIGHT = event.data.inFlight;
 			// Only ever set by tools/measure_web_boot.mjs, which salts every
 			// shader source of a boot it measures cold; a pre-link that did not
 			// salt alike could never hit.
@@ -113,10 +128,15 @@
 					gl.getExtension(name);
 				});
 				const programs = decode(manifest);
-				// The largest first: they take longest to link cold, so starting
-				// them first finishes the whole set soonest.
-				const order = programs.slice().sort(function (a, b) {
+				// The smallest first. With a few in flight, the largest first
+				// left the gate's own programs to the end of the queue: the gate's
+				// first frame linked them itself, 0.3 s longer at 4x CPU, and the
+				// whole set finished 5 s later (docs/LOAD_SMOOTHNESS_AUDIT.md, L1).
+				// ('largest', the other way round, only for a measuring tool.)
+				const order = programs.slice().sort(event.data.order === 'largest' ? function (a, b) {
 					return b.size - a.size;
+				} : function (a, b) {
+					return a.size - b.size;
 				});
 				let linked = 0;
 				const link = function (entry) {
@@ -176,8 +196,12 @@
 		};
 	}
 
-	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '' };
-	window.LDBGPrelink = { decode: decode, state: state };
+	// bounded: this pre-link never has more in flight than inFlightFor allows, so
+	// the engine's own links always find a free compile thread in the GPU process
+	// and the game need not wait for it to finish before drawing something new
+	// (src/main/main.gd, _prelink_settled).
+	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false };
+	window.LDBGPrelink = { decode: decode, inFlightFor: inFlightFor, state: state };
 
 	const script = document.currentScript;
 	const name = script && script.dataset ? script.dataset.manifest : '';
@@ -220,5 +244,15 @@
 		worker.terminate();
 		URL.revokeObjectURL(source);
 	};
-	worker.postMessage({ url: new URL(name, document.baseURI).href, salt: window.__ldbgShaderSalt || '' });
+	// __ldbgPrelinkInFlight and __ldbgPrelinkOrder are only ever set by
+	// tools/measure_web_boot.mjs, to compare settings on one build.
+	const cap = inFlightFor(typeof navigator === 'object' && navigator ? navigator.hardwareConcurrency : 0);
+	state.inFlight = Number(window.__ldbgPrelinkInFlight) > 0 ? Math.floor(Number(window.__ldbgPrelinkInFlight)) : cap;
+	state.bounded = state.inFlight <= cap;
+	worker.postMessage({
+		url: new URL(name, document.baseURI).href,
+		salt: window.__ldbgShaderSalt || '',
+		inFlight: state.inFlight,
+		order: window.__ldbgPrelinkOrder === 'largest' ? 'largest' : 'smallest',
+	});
 }());
