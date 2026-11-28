@@ -17904,7 +17904,9 @@ ${ty.variants.map(
   function publishDomains(activeConnection, domains) {
     if (!activeConnection || live.connection !== activeConnection) return;
     const requested = new Set(domains);
-    if (requested.size > 0) emit(snapshotPatch(activeConnection, requested));
+    if (requested.size === 0) return;
+    for (const domain of requested) dirtySnapshotDomains.delete(domain);
+    emit(snapshotPatch(activeConnection, requested));
   }
   function scheduleDomain(activeConnection, domain) {
     if (!activeConnection || live.connection !== activeConnection) return;
