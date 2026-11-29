@@ -864,6 +864,44 @@ ${originalIndentation}`;
     }
     return true;
   }
+  var LoginAttempt = class {
+    current = 0;
+    phase = "";
+    /** A new attempt: the window is opening. Returns its number. */
+    begin() {
+      this.current += 1;
+      this.phase = "opening";
+      return this.current;
+    }
+    /** The window has had time to open: the player signs in there now. */
+    waiting(id) {
+      if (id === this.current && this.phase === "opening") this.phase = "waiting";
+    }
+    /** Whether attempt `id` may take its callback now; it is finishing if so. */
+    finishing(id) {
+      if (id !== this.current || this.phase !== "opening" && this.phase !== "waiting") return false;
+      this.phase = "finishing";
+      return true;
+    }
+    /**
+     * The player cancelled. Refused once the callback is being exchanged (that
+     * cannot be called back from the server); otherwise the attempt is retired.
+     */
+    cancel() {
+      if (this.phase !== "opening" && this.phase !== "waiting") return false;
+      this.current += 1;
+      this.phase = "";
+      return true;
+    }
+    /** Attempt `id` ended, however it ended. */
+    end(id) {
+      if (id === this.current) this.phase = "";
+    }
+    /** Whether attempt `id` is the one in progress. */
+    live(id) {
+      return id === this.current && this.phase !== "";
+    }
+  };
 
   // src/snapshot_domains.ts
   function one(view) {
@@ -1019,6 +1057,10 @@ ${originalIndentation}`;
     // A restricted account (docs/RESTRICTED_ACCOUNTS.md): the one row, or none.
     // Core, so every screen knows on its first frame what to grey out.
     restricted: { group: "core", keys: { restrictedAccount: one("myRestrictedAccount") } },
+    // Whether this account may trade on the Player Market yet, and why
+    // (my_trading_status, U15): core, so the Market's buttons say when it opens
+    // before the player has chosen anything. Its one row moves with the level.
+    tradingStatus: { group: "core", keys: { tradingStatus: one("myTradingStatus") } },
     // The region diaries (docs/DIARIES.md): each task's value, the tiers claimed
     // and the daily charts taken. A row moves when a run settles or a claim pays.
     diaries: {
@@ -12681,6 +12723,7 @@ ${ty.variants.map(
   var MyTaskState = t.object("MyTaskState", {});
   var MyTasks = t.object("MyTasks", {});
   var MyTermsAcceptance = t.object("MyTermsAcceptance", {});
+  var MyTradingStatus = t.object("MyTradingStatus", {});
   var MyUpgradeProgress = t.object("MyUpgradeProgress", {});
   var MyUpgradeUnlocks = t.object("MyUpgradeUnlocks", {});
   var MyWatchableFriendRooms = t.object("MyWatchableFriendRooms", {});
@@ -13595,6 +13638,13 @@ ${ty.variants.map(
   var TermsStatusRow = t.object("TermsStatusRow", {
     currentVersion: t.u32(),
     acceptedVersion: t.u32()
+  });
+  var TradingStatusRow = t.object("TradingStatusRow", {
+    open: t.bool(),
+    reason: t.string(),
+    playedSeconds: t.u32(),
+    minLevel: t.u32(),
+    minPlayedSeconds: t.u32()
   });
   var UpgradeProgress = t.object("UpgradeProgress", {
     owner: t.identity(),
@@ -15228,6 +15278,15 @@ ${ty.variants.map(
     acceptedVersion: t.u32().name("accepted_version")
   });
 
+  // src/module_bindings/my_trading_status_table.ts
+  var my_trading_status_table_default = t.row({
+    open: t.bool(),
+    reason: t.string(),
+    playedSeconds: t.u32().name("played_seconds"),
+    minLevel: t.u32().name("min_level"),
+    minPlayedSeconds: t.u32().name("min_played_seconds")
+  });
+
   // src/module_bindings/my_upgrade_progress_table.ts
   var my_upgrade_progress_table_default = t.row({
     owner: t.identity().primaryKey(),
@@ -16156,6 +16215,11 @@ ${ty.variants.map(
       indexes: [],
       constraints: []
     }, my_terms_acceptance_table_default),
+    myTradingStatus: table({
+      name: "my_trading_status",
+      indexes: [],
+      constraints: []
+    }, my_trading_status_table_default),
     myUpgradeProgress: table({
       name: "my_upgrade_progress",
       indexes: [],
@@ -16600,6 +16664,7 @@ ${ty.variants.map(
     "my_task_state": "myTaskState",
     "my_tasks": "myTasks",
     "my_terms_acceptance": "myTermsAcceptance",
+    "my_trading_status": "myTradingStatus",
     "my_upgrade_progress": "myUpgradeProgress",
     "my_upgrade_unlocks": "myUpgradeUnlocks",
     "my_watchable_friend_rooms": "myWatchableFriendRooms",
@@ -18053,6 +18118,9 @@ ${ty.variants.map(
     }).subscribe(groupViews(group).map((view) => tables[view]));
     scopedHandles.set(group, handle);
   }
+  function moduleContentVersion() {
+    return contentVersionOn(live.connection);
+  }
   function contentVersionOn(activeConnection) {
     const handle = activeConnection?.db?.[CONTENT_VERSION];
     if (!handle) return "";
@@ -18390,6 +18458,11 @@ ${ty.variants.map(
   var sessionResetPopup = null;
   var sessionResetPopupMonitor = null;
   var authCallbackHandling = false;
+  var loginAttempt = new LoginAttempt();
+  var loginPopupAttempt = 0;
+  var loginOpeningTimer = null;
+  var loginExpiryTimer = null;
+  var LOGIN_OPENING_MS = 1200;
   var preparedLogin = null;
   var preparingLogin = null;
   var authConfig = resolveAuthConfig(window.LDBGAuthConfig);
@@ -18402,6 +18475,7 @@ ${ty.variants.map(
       mode: authMode,
       available: authAvailable(),
       busy: authBusy,
+      login: loginAttempt.phase,
       label: authMode === "account" ? accountLabel(accountClaims) : "Guest session",
       error: authError
     };
@@ -18493,8 +18567,63 @@ ${ty.variants.map(
     loginPopupCloseGrace = null;
     if (clearReference) loginPopup = null;
   }
+  function clearLoginTimers() {
+    if (loginOpeningTimer !== null) window.clearTimeout(loginOpeningTimer);
+    if (loginExpiryTimer !== null) window.clearTimeout(loginExpiryTimer);
+    loginOpeningTimer = null;
+    loginExpiryTimer = null;
+  }
+  function startLoginAttempt() {
+    clearLoginTimers();
+    const id = loginAttempt.begin();
+    loginPopupAttempt = id;
+    loginOpeningTimer = window.setTimeout(() => {
+      loginOpeningTimer = null;
+      loginAttempt.waiting(id);
+      publishAuthStatus();
+    }, LOGIN_OPENING_MS);
+    loginExpiryTimer = window.setTimeout(() => {
+      loginExpiryTimer = null;
+      if (!loginAttempt.live(id) || loginAttempt.phase === "finishing") return;
+      endLoginAttempt("The login took too long and expired. Try again.");
+    }, AUTH_PENDING_MAX_AGE_MS);
+  }
+  function endLoginAttempt(message) {
+    loginAttempt.cancel();
+    clearLoginTimers();
+    const popup = loginPopup;
+    stopLoginPopupMonitoring();
+    if (popup && !popup.closed) {
+      try {
+        popup.close();
+      } catch {
+      }
+    }
+    clearPendingLogin();
+    authBusy = false;
+    authError = message;
+    publishAuthStatus();
+    if (message) emit({ type: "auth_error", message });
+    prepareLogin();
+  }
+  function focusLogin() {
+    if (!loginAttempt.live(loginPopupAttempt) || !loginPopup || loginPopup.closed) return false;
+    try {
+      loginPopup.focus();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function cancelLogin() {
+    if (authCallbackHandling || !loginAttempt.live(loginPopupAttempt) || loginAttempt.phase === "finishing") return false;
+    endLoginAttempt("");
+    return true;
+  }
   function cancelClosedLoginPopup(expectedPopup) {
     if (loginPopup !== expectedPopup || authCallbackHandling) return;
+    loginAttempt.cancel();
+    clearLoginTimers();
     stopLoginPopupMonitoring();
     clearPendingLogin();
     authBusy = false;
@@ -18703,6 +18832,7 @@ ${ty.variants.map(
         if (!popup) throw new Error("Your browser blocked the login window. Allow pop-ups for this site and try again.");
         loginPopup = popup;
         monitorLoginPopup(popup);
+        startLoginAttempt();
         authBusy = true;
         authError = "";
         publishAuthStatus();
@@ -18713,7 +18843,12 @@ ${ty.variants.map(
       if (!popup) throw new Error("Your browser blocked the login window. Allow pop-ups for this site and try again.");
       loginPopup = popup;
       monitorLoginPopup(popup);
+      startLoginAttempt();
+      const attempt = loginPopupAttempt;
+      authBusy = true;
+      publishAuthStatus();
       await authInitialization;
+      if (!loginAttempt.live(attempt)) return;
       if (!authAvailable()) throw new Error("Add this game's SpacetimeAuth client ID before signing in.");
       const verifier = randomBase64Url(48);
       const state = randomBase64Url(32);
@@ -18725,9 +18860,12 @@ ${ty.variants.map(
       authError = "";
       publishAuthStatus();
       const challenge = await sha256Base64Url(verifier);
+      if (!loginAttempt.live(attempt)) return;
       popup.location.replace(buildAuthorizationUrl(authConfig, currentRedirectUri, state, nonce, challenge));
     } catch (error) {
       if (popup && !popup.closed) popup.close();
+      loginAttempt.cancel();
+      clearLoginTimers();
       stopLoginPopupMonitoring();
       clearPendingLogin();
       authBusy = false;
@@ -18838,7 +18976,14 @@ ${ty.variants.map(
     if (event.origin !== window.location.origin || !loginPopup || event.source !== loginPopup) return;
     const callbackUrl = authCallbackUrlFromMessage(event.data);
     if (!callbackUrl || new URL(callbackUrl).origin !== window.location.origin) return;
-    void processAuthorizationCallback(callbackUrl, false);
+    const attempt = loginPopupAttempt;
+    if (!loginAttempt.finishing(attempt)) return;
+    clearLoginTimers();
+    publishAuthStatus();
+    void processAuthorizationCallback(callbackUrl, false).finally(() => {
+      loginAttempt.end(attempt);
+      publishAuthStatus();
+    });
   });
   var authInitialization = initializeAuthentication();
   void authInitialization.then(() => {
@@ -21222,6 +21367,8 @@ ${ty.variants.map(
   window.LDBGSpacetime = {
     beginLogin,
     beginLogout,
+    cancelLogin,
+    focusLogin,
     resetAuthSession,
     connectBackend,
     setClientContext,
@@ -21239,6 +21386,7 @@ ${ty.variants.map(
     diagnosticsLogTail,
     noteSlowCall,
     watchRankedRoom,
-    watchFriendRoom
+    watchFriendRoom,
+    moduleVersion: moduleContentVersion
   };
 })();
