@@ -1167,14 +1167,24 @@ ${originalIndentation}`;
     // The Slime King's best waves, solo and co-op (rules version 52): anonymous,
     // tiny and shared, so it rides the counters' group.
     slimeBoard: { group: "playerCounts", keys: { slimeBestWaves: many("slimeBestWaves") } },
-    market: { group: "market", keys: { marketListings: many("marketListings") } },
-    // Buy orders (GA-41): the player's own, and what the Market wants. Held with
-    // the listings, only while the Store is open.
-    marketOrders: {
-      group: "market",
-      keys: { marketBuyOrders: many("myMarketBuyOrders"), marketBuyOrderBook: many("marketBuyOrderBook") }
-    },
+    // The storefront (market_listings, the newest 500) and the buy-order views
+    // left the client with the Market's offers page (batch 3, 2026-11-29): the
+    // shelf below and the player's offers replace them. The server keeps them for
+    // a client still loaded from before.
     marketPrices: { group: "marketPrices", keys: { marketPrices: many("marketPriceGuide") } },
+    // The Market at scale (docs/MARKET_ORDERS_DESIGN.md section 6, batch 2): one
+    // row an item for the shelf, and the price page of the item the player has
+    // open (watch_market_item). Store-only, as the listings are.
+    marketItems: {
+      group: "market",
+      keys: {
+        marketItems: many("marketItems"),
+        marketItemDepth: many("myMarketItemDepth"),
+        marketItemTrades: many("myMarketItemTrades"),
+        marketItemDays: many("myMarketItemDays"),
+        marketItemPieces: many("myMarketItemPieces")
+      }
+    },
     marketHistory: {
       group: "marketHistory",
       keys: {
@@ -1182,6 +1192,13 @@ ${originalIndentation}`;
         // Always an array, so "no notice yet" is told apart from "not loaded".
         marketSaleNotice: many("myMarketSaleNotice")
       }
+    },
+    // The player's own offers, both sides, with their progress, and anything
+    // waiting in the collect tray (batch 1): small and sender-scoped, held for the
+    // whole connection beside the history, as the sale notice is.
+    marketOffers: {
+      group: "marketHistory",
+      keys: { marketOffers: many("myMarketOffers"), marketCollect: many("myMarketCollect") }
     },
     // All three always, so "no duel" reads as an empty list rather than as a
     // domain that has not arrived: a screen cannot tell those apart, and one of
@@ -1349,7 +1366,9 @@ ${originalIndentation}`;
     // The friends privacy settings, the same: all four each time.
     "setFriendSettings",
     // A lobby member's omens wish: only the last one they toggled to matters.
-    "setPartyOmens"
+    "setPartyOmens",
+    // Which item's price page the Market has open: only the last one matters.
+    "watchMarketItem"
   ];
   var QUIET_SUCCESS_CALLS = [
     "publishFarmBoard",
@@ -1419,7 +1438,9 @@ ${originalIndentation}`;
     // report. A refusal still reports.
     "verifyDarkDuelWin",
     // Reading a duel notice: the notice going is the answer.
-    "acknowledgeDuelNotice"
+    "acknowledgeDuelNotice",
+    // The Market's price page: its answer is the page's rows. A refusal still reports.
+    "watchMarketItem"
   ];
   function reportsSuccess(name) {
     return !listed(QUIET_SUCCESS_CALLS, name);
@@ -10337,6 +10358,11 @@ ${ty.variants.map(
     listingId: t.string()
   };
 
+  // src/module_bindings/cancel_market_offer_reducer.ts
+  var cancel_market_offer_reducer_default = {
+    offerKey: t.string()
+  };
+
   // src/module_bindings/challenge_duel_listing_reducer.ts
   var challenge_duel_listing_reducer_default = {
     listingId: t.string()
@@ -10398,6 +10424,11 @@ ${ty.variants.map(
 
   // src/module_bindings/claim_welcome_chest_reducer.ts
   var claim_welcome_chest_reducer_default = {};
+
+  // src/module_bindings/collect_market_offer_reducer.ts
+  var collect_market_offer_reducer_default = {
+    offerKey: t.string()
+  };
 
   // src/module_bindings/complete_party_revive_reducer.ts
   var complete_party_revive_reducer_default = {
@@ -10778,6 +10809,14 @@ ${ty.variants.map(
 
   // src/module_bindings/place_market_buy_order_reducer.ts
   var place_market_buy_order_reducer_default = {
+    itemId: t.string(),
+    quantity: t.u32(),
+    pricePer: t.u32()
+  };
+
+  // src/module_bindings/place_market_offer_reducer.ts
+  var place_market_offer_reducer_default = {
+    side: t.string(),
     itemId: t.string(),
     quantity: t.u32(),
     pricePer: t.u32()
@@ -11374,6 +11413,12 @@ ${ty.variants.map(
   var verify_dark_duel_win_reducer_default = {
     duelId: t.string(),
     trace: t.string()
+  };
+
+  // src/module_bindings/watch_market_item_reducer.ts
+  var watch_market_item_reducer_default = {
+    itemId: t.string(),
+    cursor: t.string()
   };
 
   // src/module_bindings/watch_replay_reducer.ts
@@ -12519,6 +12564,41 @@ ${ty.variants.map(
     wanted: t.u32(),
     orders: t.u32()
   });
+  var MarketCollect = t.object("MarketCollect", {
+    id: t.u64(),
+    owner: t.identity(),
+    offerKey: t.string(),
+    itemId: t.string(),
+    items: t.u32(),
+    gold: t.u64(),
+    at: t.timestamp()
+  });
+  var MarketDepthStep = t.object("MarketDepthStep", {
+    stepKey: t.string(),
+    itemId: t.string(),
+    side: t.string(),
+    pricePer: t.u32(),
+    units: t.u32(),
+    offers: t.u32(),
+    mineUnits: t.u32()
+  });
+  var MarketItemSummary = t.object("MarketItemSummary", {
+    itemId: t.string(),
+    bestSell: t.u32(),
+    sellUnits: t.u32(),
+    sellOffers: t.u32(),
+    bestBuy: t.u32(),
+    buyUnits: t.u32(),
+    buyOffers: t.u32(),
+    lastPrice: t.u32(),
+    lastAt: t.timestamp(),
+    trades: t.u32(),
+    guide: t.u32(),
+    guideSource: t.string(),
+    guideSamples: t.u32(),
+    enhancedListings: t.u32()
+  });
+  var MarketItems = t.object("MarketItems", {});
   var MarketListing = t.object("MarketListing", {
     id: t.u64(),
     seller: t.identity(),
@@ -12554,6 +12634,54 @@ ${ty.variants.map(
     rolls: t.u32()
   });
   var MarketListings = t.object("MarketListings", {});
+  var MarketOfferState = t.object("MarketOfferState", {
+    offerKey: t.string(),
+    owner: t.identity(),
+    side: t.string(),
+    itemId: t.string(),
+    pricePer: t.u32(),
+    placed: t.u32(),
+    filled: t.u32(),
+    goldMoved: t.u64(),
+    openedAt: t.timestamp(),
+    closed: t.bool(),
+    closedAt: t.timestamp()
+  });
+  var MarketPieceListing = t.object("MarketPieceListing", {
+    listingId: t.string(),
+    itemId: t.string(),
+    sellerName: t.string(),
+    pricePer: t.u32(),
+    instanceId: t.string(),
+    modifierId: t.string(),
+    modifierValue: t.u32(),
+    grade: t.u32(),
+    rolls: t.u32(),
+    isMine: t.bool(),
+    createdAt: t.timestamp()
+  });
+  var MarketPriceDay = t.object("MarketPriceDay", {
+    dayKey: t.string(),
+    itemId: t.string(),
+    day: t.u32(),
+    trades: t.u32(),
+    units: t.u32(),
+    gold: t.u64(),
+    low: t.u32(),
+    high: t.u32(),
+    close: t.u32()
+  });
+  var MarketPriceDayRow = t.object("MarketPriceDayRow", {
+    dayKey: t.string(),
+    itemId: t.string(),
+    day: t.u32(),
+    trades: t.u32(),
+    units: t.u32(),
+    gold: t.u64(),
+    low: t.u32(),
+    high: t.u32(),
+    close: t.u32()
+  });
   var MarketPriceGuide = t.object("MarketPriceGuide", {});
   var MarketPriceGuideRow = t.object("MarketPriceGuideRow", {
     itemId: t.string(),
@@ -12571,6 +12699,22 @@ ${ty.variants.map(
     owner: t.identity(),
     announcedThroughId: t.u64()
   });
+  var MarketTrade = t.object("MarketTrade", {
+    id: t.u64(),
+    itemId: t.string(),
+    quantity: t.u32(),
+    pricePer: t.u32(),
+    modifierId: t.string(),
+    grade: t.u32(),
+    at: t.timestamp()
+  });
+  var MarketTradePrint = t.object("MarketTradePrint", {
+    tradeId: t.string(),
+    itemId: t.string(),
+    quantity: t.u32(),
+    pricePer: t.u32(),
+    at: t.timestamp()
+  });
   var MarketTransaction = t.object("MarketTransaction", {
     id: t.u64(),
     owner: t.identity(),
@@ -12582,6 +12726,12 @@ ${ty.variants.map(
     gold: t.u32(),
     at: t.timestamp(),
     modifierId: t.string()
+  });
+  var MarketWatch = t.object("MarketWatch", {
+    owner: t.identity(),
+    itemId: t.string(),
+    cursor: t.string(),
+    at: t.timestamp()
   });
   var ModerationAction = t.object("ModerationAction", {
     id: t.u64(),
@@ -12671,6 +12821,30 @@ ${ty.variants.map(
     createdAt: t.timestamp()
   });
   var MyMarketBuyOrders = t.object("MyMarketBuyOrders", {});
+  var MyMarketCollect = t.object("MyMarketCollect", {});
+  var MyMarketItemDays = t.object("MyMarketItemDays", {});
+  var MyMarketItemDepth = t.object("MyMarketItemDepth", {});
+  var MyMarketItemPieces = t.object("MyMarketItemPieces", {});
+  var MyMarketItemTrades = t.object("MyMarketItemTrades", {});
+  var MyMarketOffer = t.object("MyMarketOffer", {
+    offerKey: t.string(),
+    side: t.string(),
+    itemId: t.string(),
+    pricePer: t.u32(),
+    placed: t.u32(),
+    filled: t.u32(),
+    left: t.u32(),
+    goldMoved: t.u64(),
+    done: t.bool(),
+    openedAt: t.timestamp(),
+    closedAt: t.timestamp(),
+    instanceId: t.string(),
+    modifierId: t.string(),
+    modifierValue: t.u32(),
+    toCollectItems: t.u32(),
+    toCollectGold: t.u64()
+  });
+  var MyMarketOffers = t.object("MyMarketOffers", {});
   var MyMarketSaleNotice = t.object("MyMarketSaleNotice", {});
   var MyMarketTransactions = t.object("MyMarketTransactions", {});
   var MyOnboarding = t.object("MyOnboarding", {});
@@ -13832,6 +14006,24 @@ ${ty.variants.map(
     orders: t.u32()
   });
 
+  // src/module_bindings/market_items_table.ts
+  var market_items_table_default = t.row({
+    itemId: t.string().primaryKey().name("item_id"),
+    bestSell: t.u32().name("best_sell"),
+    sellUnits: t.u32().name("sell_units"),
+    sellOffers: t.u32().name("sell_offers"),
+    bestBuy: t.u32().name("best_buy"),
+    buyUnits: t.u32().name("buy_units"),
+    buyOffers: t.u32().name("buy_offers"),
+    lastPrice: t.u32().name("last_price"),
+    lastAt: t.timestamp().name("last_at"),
+    trades: t.u32(),
+    guide: t.u32(),
+    guideSource: t.string().name("guide_source"),
+    guideSamples: t.u32().name("guide_samples"),
+    enhancedListings: t.u32().name("enhanced_listings")
+  });
+
   // src/module_bindings/market_listings_table.ts
   var market_listings_table_default = t.row({
     listingId: t.string().primaryKey().name("listing_id"),
@@ -14597,6 +14789,85 @@ ${ty.variants.map(
     quantity: t.u32(),
     pricePer: t.u32().name("price_per"),
     createdAt: t.timestamp().name("created_at")
+  });
+
+  // src/module_bindings/my_market_collect_table.ts
+  var my_market_collect_table_default = t.row({
+    id: t.u64().primaryKey(),
+    owner: t.identity(),
+    offerKey: t.string().name("offer_key"),
+    itemId: t.string().name("item_id"),
+    items: t.u32(),
+    gold: t.u64(),
+    at: t.timestamp()
+  });
+
+  // src/module_bindings/my_market_item_days_table.ts
+  var my_market_item_days_table_default = t.row({
+    dayKey: t.string().primaryKey().name("day_key"),
+    itemId: t.string().name("item_id"),
+    day: t.u32(),
+    trades: t.u32(),
+    units: t.u32(),
+    gold: t.u64(),
+    low: t.u32(),
+    high: t.u32(),
+    close: t.u32()
+  });
+
+  // src/module_bindings/my_market_item_depth_table.ts
+  var my_market_item_depth_table_default = t.row({
+    stepKey: t.string().primaryKey().name("step_key"),
+    itemId: t.string().name("item_id"),
+    side: t.string(),
+    pricePer: t.u32().name("price_per"),
+    units: t.u32(),
+    offers: t.u32(),
+    mineUnits: t.u32().name("mine_units")
+  });
+
+  // src/module_bindings/my_market_item_pieces_table.ts
+  var my_market_item_pieces_table_default = t.row({
+    listingId: t.string().primaryKey().name("listing_id"),
+    itemId: t.string().name("item_id"),
+    sellerName: t.string().name("seller_name"),
+    pricePer: t.u32().name("price_per"),
+    instanceId: t.string().name("instance_id"),
+    modifierId: t.string().name("modifier_id"),
+    modifierValue: t.u32().name("modifier_value"),
+    grade: t.u32(),
+    rolls: t.u32(),
+    isMine: t.bool().name("is_mine"),
+    createdAt: t.timestamp().name("created_at")
+  });
+
+  // src/module_bindings/my_market_item_trades_table.ts
+  var my_market_item_trades_table_default = t.row({
+    tradeId: t.string().primaryKey().name("trade_id"),
+    itemId: t.string().name("item_id"),
+    quantity: t.u32(),
+    pricePer: t.u32().name("price_per"),
+    at: t.timestamp()
+  });
+
+  // src/module_bindings/my_market_offers_table.ts
+  var my_market_offers_table_default = t.row({
+    offerKey: t.string().primaryKey().name("offer_key"),
+    side: t.string(),
+    itemId: t.string().name("item_id"),
+    pricePer: t.u32().name("price_per"),
+    placed: t.u32(),
+    filled: t.u32(),
+    left: t.u32(),
+    goldMoved: t.u64().name("gold_moved"),
+    done: t.bool(),
+    openedAt: t.timestamp().name("opened_at"),
+    closedAt: t.timestamp().name("closed_at"),
+    instanceId: t.string().name("instance_id"),
+    modifierId: t.string().name("modifier_id"),
+    modifierValue: t.u32().name("modifier_value"),
+    toCollectItems: t.u32().name("to_collect_items"),
+    toCollectGold: t.u64().name("to_collect_gold")
   });
 
   // src/module_bindings/my_market_sale_notice_table.ts
@@ -15650,6 +15921,11 @@ ${ty.variants.map(
       indexes: [],
       constraints: []
     }, market_buy_order_book_table_default),
+    marketItems: table({
+      name: "market_items",
+      indexes: [],
+      constraints: []
+    }, market_items_table_default),
     marketListings: table({
       name: "market_listings",
       indexes: [],
@@ -15955,6 +16231,36 @@ ${ty.variants.map(
       indexes: [],
       constraints: []
     }, my_market_buy_orders_table_default),
+    myMarketCollect: table({
+      name: "my_market_collect",
+      indexes: [],
+      constraints: []
+    }, my_market_collect_table_default),
+    myMarketItemDays: table({
+      name: "my_market_item_days",
+      indexes: [],
+      constraints: []
+    }, my_market_item_days_table_default),
+    myMarketItemDepth: table({
+      name: "my_market_item_depth",
+      indexes: [],
+      constraints: []
+    }, my_market_item_depth_table_default),
+    myMarketItemPieces: table({
+      name: "my_market_item_pieces",
+      indexes: [],
+      constraints: []
+    }, my_market_item_pieces_table_default),
+    myMarketItemTrades: table({
+      name: "my_market_item_trades",
+      indexes: [],
+      constraints: []
+    }, my_market_item_trades_table_default),
+    myMarketOffers: table({
+      name: "my_market_offers",
+      indexes: [],
+      constraints: []
+    }, my_market_offers_table_default),
     myMarketSaleNotice: table({
       name: "my_market_sale_notice",
       indexes: [],
@@ -16349,6 +16655,7 @@ ${ty.variants.map(
     reducerSchema("cancel_friend_request", cancel_friend_request_reducer_default),
     reducerSchema("cancel_market_buy_order", cancel_market_buy_order_reducer_default),
     reducerSchema("cancel_market_listing", cancel_market_listing_reducer_default),
+    reducerSchema("cancel_market_offer", cancel_market_offer_reducer_default),
     reducerSchema("challenge_duel_listing", challenge_duel_listing_reducer_default),
     reducerSchema("choose_party_road", choose_party_road_reducer_default),
     reducerSchema("choose_restricted_account", choose_restricted_account_reducer_default),
@@ -16362,6 +16669,7 @@ ${ty.variants.map(
     reducerSchema("claim_quest", claim_quest_reducer_default),
     reducerSchema("claim_task", claim_task_reducer_default),
     reducerSchema("claim_welcome_chest", claim_welcome_chest_reducer_default),
+    reducerSchema("collect_market_offer", collect_market_offer_reducer_default),
     reducerSchema("complete_party_revive", complete_party_revive_reducer_default),
     reducerSchema("consume_item", consume_item_reducer_default),
     reducerSchema("continue_dark_run", continue_dark_run_reducer_default),
@@ -16436,6 +16744,7 @@ ${ty.variants.map(
     reducerSchema("operator_store_tester", operator_store_tester_reducer_default),
     reducerSchema("operator_suspend_account", operator_suspend_account_reducer_default),
     reducerSchema("place_market_buy_order", place_market_buy_order_reducer_default),
+    reducerSchema("place_market_offer", place_market_offer_reducer_default),
     reducerSchema("post_duel_listing", post_duel_listing_reducer_default),
     reducerSchema("prove_party_trace", prove_party_trace_reducer_default),
     reducerSchema("publish_duel_board", publish_duel_board_reducer_default),
@@ -16526,6 +16835,7 @@ ${ty.variants.map(
     reducerSchema("unequip_food", unequip_food_reducer_default),
     reducerSchema("unequip_inventory_item", unequip_inventory_item_reducer_default),
     reducerSchema("verify_dark_duel_win", verify_dark_duel_win_reducer_default),
+    reducerSchema("watch_market_item", watch_market_item_reducer_default),
     reducerSchema("watch_replay", watch_replay_reducer_default),
     reducerSchema("yield_dark_duel", yield_dark_duel_reducer_default)
   );
@@ -16551,6 +16861,7 @@ ${ty.variants.map(
     "farm_player_counts": "farmPlayerCounts",
     "hiscore_boards": "hiscoreBoards",
     "market_buy_order_book": "marketBuyOrderBook",
+    "market_items": "marketItems",
     "market_listings": "marketListings",
     "market_price_guide": "marketPriceGuide",
     "my_account_email": "myAccountEmail",
@@ -16612,6 +16923,12 @@ ${ty.variants.map(
     "my_lately": "myLately",
     "my_loadouts": "myLoadouts",
     "my_market_buy_orders": "myMarketBuyOrders",
+    "my_market_collect": "myMarketCollect",
+    "my_market_item_days": "myMarketItemDays",
+    "my_market_item_depth": "myMarketItemDepth",
+    "my_market_item_pieces": "myMarketItemPieces",
+    "my_market_item_trades": "myMarketItemTrades",
+    "my_market_offers": "myMarketOffers",
     "my_market_sale_notice": "myMarketSaleNotice",
     "my_market_transactions": "myMarketTransactions",
     "my_onboarding": "myOnboarding",
