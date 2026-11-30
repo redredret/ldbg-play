@@ -520,47 +520,61 @@
       "file": "pvp_13-d429f30251e5.ogg",
       "fallback": "pvp_13-5be6f06266aa.m4a"
     },
-    "hell_eerie": {
-      "bpm": 150,
-      "bars": 4,
+    "desert_slowed": {
+      "bpm": 100,
+      "bars": 8,
       "switchEveryBars": 1,
-      "file": "hell_eerie-ee7889683673.ogg",
-      "fallback": "hell_eerie-c24371db3f89.m4a"
+      "file": "desert_slowed-f3a54753f7da.ogg",
+      "fallback": "desert_slowed-1d3b7fc073de.m4a"
     },
     "hell_rise": {
       "bpm": 150,
       "bars": 9,
       "switchEveryBars": 1,
-      "file": "hell_rise-e35be42b1db6.ogg",
-      "fallback": "hell_rise-1ae8c083e903.m4a"
+      "file": "hell_rise-e7dade645301.ogg",
+      "fallback": "hell_rise-0596aa667026.m4a"
     },
     "hell_1": {
       "bpm": 150,
       "bars": 8,
       "switchEveryBars": 1,
-      "file": "hell_1-6221f0952220.ogg",
-      "fallback": "hell_1-22705e3c7ab5.m4a"
+      "file": "hell_1-6122870a126f.ogg",
+      "fallback": "hell_1-b6efc3c566bb.m4a"
     },
     "hell_2": {
       "bpm": 150,
       "bars": 8,
       "switchEveryBars": 1,
-      "file": "hell_2-2bfda6ccf797.ogg",
-      "fallback": "hell_2-2342467f7413.m4a"
+      "file": "hell_2-8932b02aedc1.ogg",
+      "fallback": "hell_2-35de1bb4d659.m4a"
     },
     "hell_3": {
       "bpm": 150,
       "bars": 8,
       "switchEveryBars": 1,
-      "file": "hell_3-3a1cdecdcd19.ogg",
-      "fallback": "hell_3-1be88fd8ea2b.m4a"
+      "file": "hell_3-ced54b04c70c.ogg",
+      "fallback": "hell_3-da8cbce1c02e.m4a"
     },
     "hell_4": {
       "bpm": 150,
       "bars": 8,
       "switchEveryBars": 1,
-      "file": "hell_4-d11ebb59a20c.ogg",
-      "fallback": "hell_4-69d4ec1129f3.m4a"
+      "file": "hell_4-02dc3dd29da1.ogg",
+      "fallback": "hell_4-85ca9d01e778.m4a"
+    },
+    "hell_5": {
+      "bpm": 150,
+      "bars": 8,
+      "switchEveryBars": 1,
+      "file": "hell_5-94dc4bd5d022.ogg",
+      "fallback": "hell_5-8423fa891aee.m4a"
+    },
+    "hell_6": {
+      "bpm": 150,
+      "bars": 8,
+      "switchEveryBars": 1,
+      "file": "hell_6-a5f8dfb47f23.ogg",
+      "fallback": "hell_6-065d7bcbf81f.m4a"
     }
   },
   "leadIns": {
@@ -876,7 +890,7 @@
     },
     {
       "from": [
-        "hell_eerie"
+        "desert_slowed"
       ],
       "to": [
         "hell"
@@ -941,12 +955,14 @@
     },
     {
       "from": [
-        "hell_eerie",
+        "desert_slowed",
         "hell_rise",
         "hell_1",
         "hell_2",
         "hell_3",
-        "hell_4"
+        "hell_4",
+        "hell_5",
+        "hell_6"
       ],
       "to": [
         "menu"
@@ -956,12 +972,14 @@
     },
     {
       "from": [
-        "hell_eerie",
+        "desert_slowed",
         "hell_rise",
         "hell_1",
         "hell_2",
         "hell_3",
-        "hell_4"
+        "hell_4",
+        "hell_5",
+        "hell_6"
       ],
       "to": "*",
       "leadIn": "cymbal_lead_up",
@@ -1312,7 +1330,7 @@
     },
     "old_man": {
       "play": [
-        "hell_eerie"
+        "desert_slowed"
       ]
     },
     "hell": {
@@ -1321,7 +1339,9 @@
         "hell_1",
         "hell_2",
         "hell_3",
-        "hell_4"
+        "hell_4",
+        "hell_5",
+        "hell_6"
       ]
     },
     "hell_fight": {
@@ -1329,7 +1349,9 @@
         "hell_1",
         "hell_2",
         "hell_3",
-        "hell_4"
+        "hell_4",
+        "hell_5",
+        "hell_6"
       ]
     },
     "duel_wait": {
