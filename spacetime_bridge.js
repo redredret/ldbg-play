@@ -1298,6 +1298,11 @@ ${originalIndentation}`;
     // The HISCORES boards and the player's own and friends' lines, held only
     // while the screen is open (the `hiscores` client context).
     hiscores: { group: "hiscores", keys: { hiscoreBoards: many("hiscoreBoards"), myHiscores: many("myHiscores") } },
+    // How many are searching for a ranked match (one number, no identity), for the
+    // search box. Held only while this player searches (the `rankedSearch` client
+    // context): the Farm's kept `ranked` counter also counts the seated, and is
+    // held only on a menu, so the box read a stale 0 during the run itself.
+    rankedSearch: { group: "rankedSearch", keys: { rankedSearchCount: many("rankedSearchCount") } },
     friendRequests: { group: "friends", keys: { friendRequests: many("myFriendRequests") } },
     recentPlayers: { group: "friends", keys: { recentPlayers: many("myRecentPlayers") } },
     gameInvites: { group: "friends", keys: { gameInvites: many("myGameInvites") } },
@@ -1662,6 +1667,8 @@ ${originalIndentation}`;
     countersWanted: false,
     // Whether the HISCORES screen is open (docs/HISCORES.md).
     hiscoresWanted: false,
+    // Whether this player is searching for a ranked match (the search box's count).
+    rankedSearchWanted: false,
     /**
      * When the connection last went (lost, left or AFK'd), when the latest open
      * began, and when its core subscription landed, as Date.now() values (0 for
@@ -13494,6 +13501,10 @@ ${ty.variants.map(
     oneRunId: t.string(),
     twoRunId: t.string()
   });
+  var RankedSearchCount = t.object("RankedSearchCount", {});
+  var RankedSearchCountRow = t.object("RankedSearchCountRow", {
+    players: t.u32()
+  });
   var RankedSeason = t.object("RankedSeason", {
     season: t.u32(),
     title: t.string(),
@@ -15794,6 +15805,11 @@ ${ty.variants.map(
     clutch: t.f64()
   });
 
+  // src/module_bindings/ranked_search_count_table.ts
+  var ranked_search_count_table_default = t.row({
+    players: t.u32()
+  });
+
   // src/module_bindings/ranked_seasons_table.ts
   var ranked_seasons_table_default = t.row({
     season: t.u32().primaryKey(),
@@ -16616,6 +16632,11 @@ ${ty.variants.map(
       indexes: [],
       constraints: []
     }, ranked_rank_stats_view_table_default),
+    rankedSearchCount: table({
+      name: "ranked_search_count",
+      indexes: [],
+      constraints: []
+    }, ranked_search_count_table_default),
     rankedSeasons: table({
       name: "ranked_seasons",
       indexes: [],
@@ -17000,6 +17021,7 @@ ${ty.variants.map(
     "ranked_ladder": "rankedLadder",
     "ranked_odds": "rankedOdds",
     "ranked_rank_stats_view": "rankedRankStatsView",
+    "ranked_search_count": "rankedSearchCount",
     "ranked_seasons": "rankedSeasons",
     "server_notices": "serverNotices",
     "slime_best_waves": "slimeBestWaves",
@@ -18410,7 +18432,16 @@ ${ty.variants.map(
     // boards are shared, but the player's own lines are ranked per viewer, so
     // nobody pays for them who is not looking. Opening the screen subscribes them
     // fresh; leaving drops them.
-    hiscores: { wanted: () => live.hiscoresWanted, errorCommand: "subscribeHiscores" }
+    hiscores: { wanted: () => live.hiscoresWanted, errorCommand: "subscribeHiscores" },
+    // How many are searching for a ranked match, only while this player is (the
+    // `rankedSearch` client context, SpacetimeGateway.hold_ranked_search). The
+    // view reads the queue alone, so it changes only when somebody searches,
+    // cancels or is matched, and reaches only the searchers. Its failure (a server
+    // without the view) costs the number on the search box and nothing else.
+    rankedSearch: {
+      wanted: () => live.rankedSearchWanted,
+      quietError: "LDBG: the ranked search count is unavailable:"
+    }
   };
   var SCOPED_GROUPS = Object.keys(GROUPS);
   function ensureSubscription(activeConnection, group) {
@@ -18689,13 +18720,15 @@ ${ty.variants.map(
       const nextScreen = typeof context2.screen === "string" ? context2.screen : CLIENT_SCREENS.title;
       const countersWanted = context2.counters === true;
       const hiscoresWanted = context2.hiscores === true;
-      if (nextScreen === live.clientScreen && countersWanted === live.countersWanted && hiscoresWanted === live.hiscoresWanted) {
+      const rankedSearchWanted = context2.rankedSearch === true;
+      if (nextScreen === live.clientScreen && countersWanted === live.countersWanted && hiscoresWanted === live.hiscoresWanted && rankedSearchWanted === live.rankedSearchWanted) {
         noteUserActivity();
         return;
       }
       live.clientScreen = nextScreen;
       live.countersWanted = countersWanted;
       live.hiscoresWanted = hiscoresWanted;
+      live.rankedSearchWanted = rankedSearchWanted;
       noteUserActivity();
       if (!live.connection || !live.coreSubscriptionReady) return;
       followClientScreen(live.connection);
