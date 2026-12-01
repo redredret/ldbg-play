@@ -1175,6 +1175,9 @@ ${originalIndentation}`;
     // The Market at scale (docs/MARKET_ORDERS_DESIGN.md section 6, batch 2): one
     // row an item for the shelf, and the price page of the item the player has
     // open (watch_market_item). Store-only, as the listings are.
+    // RECENTLY LISTED (section 13, 2026-12-01): the newest plain listings, no
+    // names, from a ring of a few dozen; Store-only like the shelf.
+    marketRecent: { group: "market", keys: { marketRecentListings: many("marketRecentListings") } },
     marketItems: {
       group: "market",
       keys: {
@@ -12696,6 +12699,19 @@ ${ty.variants.map(
     sampleCount: t.u32(),
     enhancedListings: t.u32()
   });
+  var MarketRecentListing = t.object("MarketRecentListing", {
+    listingId: t.u64(),
+    itemId: t.string(),
+    listedAt: t.timestamp()
+  });
+  var MarketRecentListings = t.object("MarketRecentListings", {});
+  var MarketRecentRow = t.object("MarketRecentRow", {
+    listingId: t.string(),
+    itemId: t.string(),
+    quantity: t.u32(),
+    pricePer: t.u32(),
+    listedAt: t.timestamp()
+  });
   var MarketSaleCredit = t.object("MarketSaleCredit", {
     id: t.u64(),
     seller: t.identity(),
@@ -14056,6 +14072,15 @@ ${ty.variants.map(
     averagePrice: t.u32().name("average_price"),
     sampleCount: t.u32().name("sample_count"),
     enhancedListings: t.u32().name("enhanced_listings")
+  });
+
+  // src/module_bindings/market_recent_listings_table.ts
+  var market_recent_listings_table_default = t.row({
+    listingId: t.string().primaryKey().name("listing_id"),
+    itemId: t.string().name("item_id"),
+    quantity: t.u32(),
+    pricePer: t.u32().name("price_per"),
+    listedAt: t.timestamp().name("listed_at")
   });
 
   // src/module_bindings/my_account_email_table.ts
@@ -15952,6 +15977,11 @@ ${ty.variants.map(
       indexes: [],
       constraints: []
     }, market_price_guide_table_default),
+    marketRecentListings: table({
+      name: "market_recent_listings",
+      indexes: [],
+      constraints: []
+    }, market_recent_listings_table_default),
     myAccountEmail: table({
       name: "my_account_email",
       indexes: [],
@@ -16885,6 +16915,7 @@ ${ty.variants.map(
     "market_items": "marketItems",
     "market_listings": "marketListings",
     "market_price_guide": "marketPriceGuide",
+    "market_recent_listings": "marketRecentListings",
     "my_account_email": "myAccountEmail",
     "my_account_settings": "myAccountSettings",
     "my_active_run": "myActiveRun",
