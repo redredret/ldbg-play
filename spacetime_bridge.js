@@ -10732,10 +10732,37 @@ ${ty.variants.map(
   // src/module_bindings/operator_clear_notices_reducer.ts
   var operator_clear_notices_reducer_default = {};
 
+  // src/module_bindings/operator_destroy_hold_reducer.ts
+  var operator_destroy_hold_reducer_default = {
+    holdId: t.u64(),
+    reason: t.string()
+  };
+
+  // src/module_bindings/operator_freeze_trading_reducer.ts
+  var operator_freeze_trading_reducer_default = {
+    displayName: t.string(),
+    hours: t.u32(),
+    reason: t.string()
+  };
+
   // src/module_bindings/operator_grant_badge_reducer.ts
   var operator_grant_badge_reducer_default = {
     displayName: t.string(),
     badgeId: t.string(),
+    reason: t.string()
+  };
+
+  // src/module_bindings/operator_hold_gear_reducer.ts
+  var operator_hold_gear_reducer_default = {
+    instanceId: t.u64(),
+    reason: t.string()
+  };
+
+  // src/module_bindings/operator_hold_items_reducer.ts
+  var operator_hold_items_reducer_default = {
+    displayName: t.string(),
+    itemId: t.string(),
+    quantity: t.u32(),
     reason: t.string()
   };
 
@@ -10758,6 +10785,12 @@ ${ty.variants.map(
     minutes: t.u32()
   };
 
+  // src/module_bindings/operator_pull_offer_reducer.ts
+  var operator_pull_offer_reducer_default = {
+    offerKey: t.string(),
+    reason: t.string()
+  };
+
   // src/module_bindings/operator_ranked_season_end_reducer.ts
   var operator_ranked_season_end_reducer_default = {};
 
@@ -10768,6 +10801,13 @@ ${ty.variants.map(
 
   // src/module_bindings/operator_regrade_enhancements_reducer.ts
   var operator_regrade_enhancements_reducer_default = {};
+
+  // src/module_bindings/operator_release_hold_reducer.ts
+  var operator_release_hold_reducer_default = {
+    holdId: t.u64(),
+    toDisplayName: t.string(),
+    reason: t.string()
+  };
 
   // src/module_bindings/operator_rename_player_reducer.ts
   var operator_rename_player_reducer_default = {
@@ -10814,6 +10854,12 @@ ${ty.variants.map(
   var operator_suspend_account_reducer_default = {
     displayName: t.string(),
     hours: t.u32(),
+    reason: t.string()
+  };
+
+  // src/module_bindings/operator_unfreeze_trading_reducer.ts
+  var operator_unfreeze_trading_reducer_default = {
+    displayName: t.string(),
     reason: t.string()
   };
 
@@ -12766,6 +12812,16 @@ ${ty.variants.map(
     reason: t.string(),
     at: t.timestamp()
   });
+  var ModerationHold = t.object("ModerationHold", {
+    id: t.u64(),
+    owner: t.identity(),
+    itemId: t.string(),
+    quantity: t.u32(),
+    instanceId: t.u64(),
+    reason: t.string(),
+    heldBy: t.identity(),
+    heldAt: t.timestamp()
+  });
   var MyAccountEmail = t.object("MyAccountEmail", {});
   var MyAccountSettings = t.object("MyAccountSettings", {});
   var MyActiveRun = t.object("MyActiveRun", {});
@@ -13839,6 +13895,13 @@ ${ty.variants.map(
   var TermsStatusRow = t.object("TermsStatusRow", {
     currentVersion: t.u32(),
     acceptedVersion: t.u32()
+  });
+  var TradingFreeze = t.object("TradingFreeze", {
+    owner: t.identity(),
+    reason: t.string(),
+    until: t.u64(),
+    frozenBy: t.identity(),
+    frozenAt: t.timestamp()
   });
   var TradingStatusRow = t.object("TradingStatusRow", {
     open: t.bool(),
@@ -16779,13 +16842,19 @@ ${ty.variants.map(
     reducerSchema("operator_chat_tester", operator_chat_tester_reducer_default),
     reducerSchema("operator_chat_unmute", operator_chat_unmute_reducer_default),
     reducerSchema("operator_clear_notices", operator_clear_notices_reducer_default),
+    reducerSchema("operator_destroy_hold", operator_destroy_hold_reducer_default),
+    reducerSchema("operator_freeze_trading", operator_freeze_trading_reducer_default),
     reducerSchema("operator_grant_badge", operator_grant_badge_reducer_default),
+    reducerSchema("operator_hold_gear", operator_hold_gear_reducer_default),
+    reducerSchema("operator_hold_items", operator_hold_items_reducer_default),
     reducerSchema("operator_lift_purchase_hold", operator_lift_purchase_hold_reducer_default),
     reducerSchema("operator_lift_suspension", operator_lift_suspension_reducer_default),
     reducerSchema("operator_post_notice", operator_post_notice_reducer_default),
+    reducerSchema("operator_pull_offer", operator_pull_offer_reducer_default),
     reducerSchema("operator_ranked_season_end", operator_ranked_season_end_reducer_default),
     reducerSchema("operator_ranked_season_start", operator_ranked_season_start_reducer_default),
     reducerSchema("operator_regrade_enhancements", operator_regrade_enhancements_reducer_default),
+    reducerSchema("operator_release_hold", operator_release_hold_reducer_default),
     reducerSchema("operator_rename_player", operator_rename_player_reducer_default),
     reducerSchema("operator_resettle_refused_run", operator_resettle_refused_run_reducer_default),
     reducerSchema("operator_resettle_stale_page_run", operator_resettle_stale_page_run_reducer_default),
@@ -16794,6 +16863,7 @@ ${ty.variants.map(
     reducerSchema("operator_store_set_mode", operator_store_set_mode_reducer_default),
     reducerSchema("operator_store_tester", operator_store_tester_reducer_default),
     reducerSchema("operator_suspend_account", operator_suspend_account_reducer_default),
+    reducerSchema("operator_unfreeze_trading", operator_unfreeze_trading_reducer_default),
     reducerSchema("place_market_buy_order", place_market_buy_order_reducer_default),
     reducerSchema("place_market_offer", place_market_offer_reducer_default),
     reducerSchema("post_duel_listing", post_duel_listing_reducer_default),
