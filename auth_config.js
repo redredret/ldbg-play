@@ -23,3 +23,11 @@ window.LDBGBackendConfig = {
   uri: "https://maincloud.spacetimedb.com",
   database: "ldbg-dev",
 };
+
+// The store (docs/PURCHASES_AND_EMAIL_PLAN.md): Tebex's Headless API, which the
+// page calls to make the basket the server asked for (web/spacetimedb_bridge/src/checkout.ts).
+// Nothing here is secret. The store's public token is not here either: the server sends it
+// with each checkout, so the page and the server always name the same store.
+window.LDBGStoreConfig = {
+  headlessApi: "https://headless.tebex.io/api",
+};
