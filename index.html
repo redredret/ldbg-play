@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-bKXabJfr2l5zh+5r88og+GeahD9olT8DkVdB5BR5xlg='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-TYa6L4OFqBgvpLIvgfQGzHT8QYMk6tqIkULPq3MTxe8='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- The frame guard (docs/PEN_TEST_AUDIT.md P-09, the owner's pick of
@@ -563,7 +563,7 @@ if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-362f93e0532d","mainPack":"index-d16ce9664df3.pck","experimentalVK":false,"fileSizes":{"index-bca3b62e52f8.pck":50293796,"index-362f93e0532d.wasm":26346244,"index-d16ce9664df3.pck":49624032,"patch-6b9495a3863d.pck":3790540},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-6b9495a3863d.pck","ldbgFull":"index-bca3b62e52f8.pck","ldbgBase":"b9d49b92da8c0b2acb7cdfde9801410bfb05616e/929e710764e3"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-362f93e0532d","mainPack":"index-d16ce9664df3.pck","experimentalVK":false,"fileSizes":{"index-84dfa68671b8.pck":50280068,"index-362f93e0532d.wasm":26346244,"index-d16ce9664df3.pck":49624032,"patch-5140d3cd0297.pck":3858248},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-5140d3cd0297.pck","ldbgFull":"index-84dfa68671b8.pck","ldbgBase":"b9d49b92da8c0b2acb7cdfde9801410bfb05616e/929e710764e3"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The base and the patch (docs/BROWSER_CLIENT.md, "The base and the patch"): a
