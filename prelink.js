@@ -11,6 +11,9 @@
 // waits). Chrome's program cache belongs to the GPU process, so the engine's
 // context finds them there. Nothing of it runs on the page's thread: parsing
 // the manifest, rebuilding the sources and every WebGL call are the Worker's.
+// It links nothing new while the engine starts (hold/release, called by the
+// page's shell around engine.start): its compiles beside that one long task
+// made it 2.2 s longer at 4x CPU (docs/LOAD_SMOOTHNESS_AUDIT.md, L10).
 //
 // It links every program on every boot, warm or cold. On a warm browser
 // they are cache hits and cost the page nothing (measured: warm boots as fast
@@ -91,10 +94,24 @@
 		const report = function (state) {
 			postMessage(state);
 		};
+		// At most this many programs in flight at once (inFlightFor), and none
+		// new while the page holds the pre-link (hold, below).
+		let inFlight = 0;
+		let held = false;
+		// Set while the queue waits on a hold with nothing in flight: the
+		// release starts it again.
+		let resume = null;
 		onmessage = function (event) {
+			if (event.data.hold !== undefined) {
+				held = event.data.hold === true;
+				if (!held && resume) {
+					resume();
+				}
+				return;
+			}
 			const url = event.data.url;
-			// At most this many programs in flight at once (inFlightFor).
-			const IN_FLIGHT = event.data.inFlight;
+			inFlight = event.data.inFlight;
+			held = event.data.held === true;
 			// Only ever set by tools/measure_web_boot.mjs, which salts every
 			// shader source of a boot it measures cold; a pre-link that did not
 			// salt alike could never hit.
@@ -161,7 +178,7 @@
 				const pending = [];
 				let next = 0;
 				const issue = function () {
-					while (next < order.length && pending.length < IN_FLIGHT) {
+					while (!held && next < order.length && pending.length < inFlight) {
 						pending.push(link(order[next++]));
 					}
 				};
@@ -183,6 +200,13 @@
 					issue();
 					if (pending.length > 0) {
 						setTimeout(poll, POLL_MS);
+					} else if (next < order.length) {
+						// Held with nothing in flight: nothing to ask until the
+						// release.
+						resume = function () {
+							resume = null;
+							poll();
+						};
 					} else {
 						finish({ skipped: '', programs: programs.length, linked: linked });
 					}
@@ -200,8 +224,45 @@
 	// the engine's own links always find a free compile thread in the GPU process
 	// and the game need not wait for it to finish before drawing something new
 	// (src/main/main.gd, _prelink_settled).
-	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false };
-	window.LDBGPrelink = { decode: decode, inFlightFor: inFlightFor, state: state };
+	// heldAt / releasedAt: when the page last held it and let it go (hold).
+	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false, heldAt: 0, releasedAt: 0 };
+	// The Worker, once there is one; until then a hold is only remembered.
+	let worker = null;
+	let held = false;
+	let holdLimit = null;
+	// hold: link nothing new until release (what is in flight finishes). The
+	// page's shell holds it while the engine starts (web/loading_shell.html):
+	// the engine's start is one long task on the page's thread, and the
+	// pre-link's compiles beside it made it 2.2 s longer at 4x CPU and put the
+	// account gate up 1.2-1.5 s later (docs/LOAD_SMOOTHNESS_AUDIT.md, L10). The
+	// download before it costs the page's thread nothing, so the pre-link runs
+	// in full there. A hold lets go of itself after HOLD_LIMIT_MS: a start that
+	// never returns must not keep the painters, which wait for the pre-link
+	// (src/core/prelink_state.gd), cold for good.
+	const HOLD_LIMIT_MS = 60000;
+	const release = function () {
+		if (!held) {
+			return;
+		}
+		held = false;
+		clearTimeout(holdLimit);
+		state.releasedAt = Math.round(performance.now());
+		if (worker) {
+			worker.postMessage({ hold: false });
+		}
+	};
+	const hold = function () {
+		if (held || state.doneAt || state.skipped) {
+			return;
+		}
+		held = true;
+		state.heldAt = Math.round(performance.now());
+		holdLimit = setTimeout(release, HOLD_LIMIT_MS);
+		if (worker) {
+			worker.postMessage({ hold: true });
+		}
+	};
+	window.LDBGPrelink = { decode: decode, inFlightFor: inFlightFor, state: state, hold: hold, release: release };
 
 	const script = document.currentScript;
 	const name = script && script.dataset ? script.dataset.manifest : '';
@@ -221,7 +282,6 @@
 		state.skipped = 'no worker canvas';
 		return;
 	}
-	let worker = null;
 	let source = null;
 	try {
 		source = URL.createObjectURL(new Blob(['(' + work.toString() + ')(' + decode.toString() + ');'], { type: 'text/javascript' }));
@@ -253,6 +313,7 @@
 		url: new URL(name, document.baseURI).href,
 		salt: window.__ldbgShaderSalt || '',
 		inFlight: state.inFlight,
+		held: held,
 		order: window.__ldbgPrelinkOrder === 'largest' ? 'largest' : 'smallest',
 	});
 }());
