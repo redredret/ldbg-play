@@ -90,7 +90,25 @@
 	// The Worker. Self-contained: it is sent as source, with decode beside it.
 	function work(decode) {
 		const POLL_MS = 16;
+		// How often, at most, the page hears how many are linked so far (the
+		// laptop test draws it against time: docs/LAPTOP_TEST.md).
+		const PROGRESS_MS = 250;
+		// A link this slow is named and timed for the page (state.slowLinks), so
+		// the laptop test can set it beside what the engine then waited on the
+		// same program: the same on both sides says the link was not reused.
+		const SLOW_LINK_MS = 200;
+		const SLOW_LINKS_KEPT = 400;
 		const COMPLETION_STATUS = 0x91B1;
+		// FNV-1a, as the laptop test's probe names a program
+		// (web/spacetimedb_bridge/src/laptop_probe.ts hashText): eight hex digits.
+		const hashText = function (text) {
+			let hash = 0x811c9dc5;
+			for (let i = 0; i < text.length; i++) {
+				hash ^= text.charCodeAt(i);
+				hash = Math.imul(hash, 0x01000193);
+			}
+			return (hash >>> 0).toString(16).padStart(8, '0');
+		};
 		const report = function (state) {
 			postMessage(state);
 		};
@@ -156,6 +174,11 @@
 					return a.size - b.size;
 				});
 				let linked = 0;
+				let told = 0;
+				let toldAt = 0;
+				// [program, ms from its link to its completion, vertex length, fragment length], the slow ones.
+				const slowLinks = [];
+				let linkMs = 0;
 				const link = function (entry) {
 					const program = gl.createProgram();
 					const vertex = gl.createShader(gl.VERTEX_SHADER);
@@ -173,7 +196,7 @@
 						gl.transformFeedbackVaryings(program, entry.feedback[0], entry.feedback[1]);
 					}
 					gl.linkProgram(program);
-					return [program, vertex, fragment];
+					return [program, vertex, fragment, performance.now(), entry];
 				};
 				const pending = [];
 				let next = 0;
@@ -190,12 +213,24 @@
 					for (let i = pending.length - 1; i >= 0; i--) {
 						const entry = pending[i];
 						if (gl.getProgramParameter(entry[0], COMPLETION_STATUS)) {
+							const took = performance.now() - entry[3];
+							linkMs += took;
+							if (took >= SLOW_LINK_MS && slowLinks.length < SLOW_LINKS_KEPT) {
+								const source = entry[4];
+								slowLinks.push([hashText(source.vertex) + hashText(source.fragment), Math.round(took),
+									source.vertex.length, source.fragment.length]);
+							}
 							gl.deleteShader(entry[1]);
 							gl.deleteShader(entry[2]);
 							gl.deleteProgram(entry[0]);
 							pending.splice(i, 1);
 							linked++;
 						}
+					}
+					if (linked > told && performance.now() - toldAt >= PROGRESS_MS) {
+						told = linked;
+						toldAt = performance.now();
+						report({ programs: programs.length, linked: linked, linkMs: Math.round(linkMs), slowLinks: slowLinks });
 					}
 					issue();
 					if (pending.length > 0) {
@@ -208,7 +243,7 @@
 							poll();
 						};
 					} else {
-						finish({ skipped: '', programs: programs.length, linked: linked });
+						finish({ skipped: '', programs: programs.length, linked: linked, linkMs: Math.round(linkMs), slowLinks: slowLinks });
 					}
 				};
 				issue();
@@ -225,7 +260,9 @@
 	// and the game need not wait for it to finish before drawing something new
 	// (src/main/main.gd, _prelink_settled).
 	// heldAt / releasedAt: when the page last held it and let it go (hold).
-	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false, heldAt: 0, releasedAt: 0 };
+	// linkMs / slowLinks: the Worker's own link times, all of them summed and the
+	// slow ones by program (the laptop test reads them, docs/LAPTOP_TEST.md).
+	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false, heldAt: 0, releasedAt: 0, linkMs: 0, slowLinks: [] };
 	// The Worker, once there is one; until then a hold is only remembered.
 	let worker = null;
 	let held = false;
@@ -266,6 +303,13 @@
 
 	const script = document.currentScript;
 	const name = script && script.dataset ? script.dataset.manifest : '';
+	// The laptop test's third run, no pre-link at all (docs/LAPTOP_TEST.md):
+	// only on a page opened for the laptop test.
+	const query = typeof URLSearchParams === 'function' && window.location ? new URLSearchParams(window.location.search) : null;
+	if (query && query.has('laptoptest') && query.get('prelink') === 'off') {
+		state.skipped = 'off (laptop test)';
+		return;
+	}
 	if (!name) {
 		state.skipped = 'no manifest';
 		return;
