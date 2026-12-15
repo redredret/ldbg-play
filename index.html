@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-MTrtALFQjNJQ25vSALWo6RX/wYxc5l2SoJ+xjXHS1nk='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-kmYv7euVHYMgBIpvRRu52Cfj1yWwjgUGkt5gRoWg3UI='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- The frame guard (docs/PEN_TEST_AUDIT.md P-09, the owner's pick of
@@ -43,7 +43,7 @@
 		shader programs off the main thread while the game downloads (web/prelink.js).
 		The deploy names the manifest (tools/web_publish/fingerprint.mjs); a
 		local export has none and the script does nothing. -->
-		<script src="prelink.js?v=cc432887ec04" data-manifest="prelink-355dba731caa.json" async></script>
+		<script src="prelink.js?v=cc432887ec04" data-manifest="prelink-22c90b760872.json" async></script>
 		<!--
 		LDBG's browser shell: Godot's default web shell with its loading overlay
 		replaced by the game's own -- the wordmark, with the five main-menu icons
@@ -563,7 +563,7 @@ if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-d994c50ffc09","mainPack":"index-0b4d84fe3cc9.pck","experimentalVK":false,"fileSizes":{"index-0b4d84fe3cc9.pck":57070432,"index-d994c50ffc09.wasm":26346967},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-0b4d84fe3cc9.pck","experimentalVK":false,"fileSizes":{"index-a70d077d04bc.pck":57086284,"index-226b10210f30.wasm":26349681,"index-0b4d84fe3cc9.pck":57070432,"patch-a17c05e2d748.pck":528528},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-a17c05e2d748.pck","ldbgFull":"index-a70d077d04bc.pck","ldbgBase":"b1c40382b9a4221a1aee6deee08694b2b9d8e713/1b8bc36020ce"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The shader pre-link (web/prelink.js) links nothing new while the engine
@@ -687,14 +687,15 @@ function patchMadeFor(buffer) {
 	// speaks, then whatever the game reports (src/main/boot_progress.gd).
 	let bootPhase = 'download';
 	let bootFraction = 0;
-	// The bar, one sweep for the whole boot: the download fills its first half,
-	// the game's own phases the rest.
+	// The bar, one sweep for the whole boot. The last and longest part is the
+	// game building every screen and board under this page (Main's stages), which
+	// was three quarters of what followed the download when measured.
 	const PHASE_SPAN = {
-		download: [0, 0.5],
-		engine: [0.5, 0.55],
-		loading: [0.55, 0.75],
-		building: [0.75, 0.78],
-		warming: [0.78, 1],
+		download: [0, 0.3],
+		engine: [0.3, 0.36],
+		loading: [0.36, 0.42],
+		building: [0.42, 0.44],
+		warming: [0.44, 1],
 		ready: [1, 1],
 	};
 	const PHASE_LABEL = {
