@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-kmYv7euVHYMgBIpvRRu52Cfj1yWwjgUGkt5gRoWg3UI='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-BWbrYAx3P/98u+2YAWCHDOuBhilPbdqv8MJyIQzsKME='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- The frame guard (docs/PEN_TEST_AUDIT.md P-09, the owner's pick of
@@ -43,7 +43,7 @@
 		shader programs off the main thread while the game downloads (web/prelink.js).
 		The deploy names the manifest (tools/web_publish/fingerprint.mjs); a
 		local export has none and the script does nothing. -->
-		<script src="prelink.js?v=cc432887ec04" data-manifest="prelink-22c90b760872.json" async></script>
+		<script src="prelink.js?v=cc432887ec04" data-manifest="prelink-c7ee9b3af8fd.json" async></script>
 		<!--
 		LDBG's browser shell: Godot's default web shell with its loading overlay
 		replaced by the game's own -- the wordmark, with the five main-menu icons
@@ -563,7 +563,7 @@ if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-0b4d84fe3cc9.pck","experimentalVK":false,"fileSizes":{"index-a70d077d04bc.pck":57086284,"index-226b10210f30.wasm":26349681,"index-0b4d84fe3cc9.pck":57070432,"patch-a17c05e2d748.pck":528528},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-a17c05e2d748.pck","ldbgFull":"index-a70d077d04bc.pck","ldbgBase":"b1c40382b9a4221a1aee6deee08694b2b9d8e713/1b8bc36020ce"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-a7c3cb970c46.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"patch-d93fa79b1387.pck":745956,"index-a7c3cb970c46.pck":57070432,"index-986aa54a8f83.pck":57090524},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-d93fa79b1387.pck","ldbgFull":"index-986aa54a8f83.pck","ldbgBase":"b1c40382b9a4221a1aee6deee08694b2b9d8e713/1b8bc36020ce","ldbgPieces":{"index-a7c3cb970c46.pck":[["piece-3c2b42b57f74.pck",112],["piece-a09b9ca4013e.pck",3582352],["piece-c0c2333d401c.pck",2184656],["piece-488660ef9217.pck",5992384],["piece-88d9a55681cd.pck",4353040],["piece-0c43eb9e8c58.pck",5994224],["piece-489e8de32873.pck",5998976],["piece-43e72e2e9260.pck",4538400],["piece-c19058e540ef.pck",3044928],["piece-c2cd164c1110.pck",3921840],["piece-c8295974143f.pck",5922176],["piece-bdc705e4d448.pck",3770576],["piece-df078e7916e8.pck",2959136],["piece-68e7e8f34e3b.pck",4151664],["piece-cb2ee0f0f538.pck",655968]],"index-986aa54a8f83.pck":[["piece-c26eb0695594.pck",112],["piece-a09b9ca4013e.pck",3582352],["piece-c0c2333d401c.pck",2184656],["piece-488660ef9217.pck",5992384],["piece-88d9a55681cd.pck",4353040],["piece-0c43eb9e8c58.pck",5994224],["piece-489e8de32873.pck",5998976],["piece-43e72e2e9260.pck",4538400],["piece-c19058e540ef.pck",3044928],["piece-fd64b871e5a9.pck",3921888],["piece-c8295974143f.pck",5922176],["piece-bdc705e4d448.pck",3770576],["piece-245913da62d3.pck",2960848],["piece-9a4f7d1c5ef9.pck",4169856],["piece-5e6f387a308c.pck",656108]]}};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The shader pre-link (web/prelink.js) links nothing new while the engine
@@ -657,6 +657,73 @@ function patchMadeFor(buffer) {
 	return madeFor;
 }
 // </patch-check>
+
+// <pack-pieces> The page's own downloads: the patch, and the game in the pieces
+// the deploy cut it into (tools/web_publish/pieces.mjs), because a browser keeps
+// no file as big as the whole. <list> is [name, bytes] in order; resolves to one
+// ArrayBuffer holding them end to end. Three at a time, so the engine's own
+// download beside them is not starved; each is tried four times, and one that
+// does not come whole is a failed try. <tally> is { loaded, total }, and
+// <moved> is called as it grows. publish.test.mjs runs this copy.
+function downloadParts(list, tally, moved) {
+	const size = list.reduce(function (sum, part) {
+		return sum + part[1];
+	}, 0);
+	tally.total += size;
+	const whole = new Uint8Array(size);
+	const waiting = [];
+	let offset = 0;
+	list.forEach(function (part) {
+		waiting.push({ name: part[0], size: part[1], at: offset });
+		offset += part[1];
+	});
+	const fetchPart = function (part, attempt) {
+		let got = 0;
+		return fetch(part.name).then(function (response) {
+			if (!response.ok) {
+				throw new Error("Failed loading file '" + part.name + "' (" + response.status + ')');
+			}
+			const reader = response.body.getReader();
+			const pump = function () {
+				return reader.read().then(function (chunk) {
+					if (chunk.done) {
+						if (got !== part.size) {
+							throw new Error("'" + part.name + "' did not arrive whole");
+						}
+						return undefined;
+					}
+					if (got + chunk.value.length > part.size) {
+						throw new Error("'" + part.name + "' is not the file expected");
+					}
+					whole.set(chunk.value, part.at + got);
+					got += chunk.value.length;
+					tally.loaded += chunk.value.length;
+					moved();
+					return pump();
+				});
+			};
+			return pump();
+		}).catch(function (err) {
+			tally.loaded -= got;
+			if (attempt >= 4) {
+				throw err;
+			}
+			return new Promise(function (resolve) {
+				setTimeout(resolve, 1000);
+			}).then(function () {
+				return fetchPart(part, attempt + 1);
+			});
+		});
+	};
+	const next = function () {
+		const part = waiting.shift();
+		return part ? fetchPart(part, 1).then(next) : Promise.resolve();
+	};
+	return Promise.all([next(), next(), next()]).then(function () {
+		return whole.buffer;
+	});
+}
+// </pack-pieces>
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -902,40 +969,39 @@ function patchMadeFor(buffer) {
 			// build is loaded over the base's file instead (copyToFS writes the
 			// preloaded files in order, so the later one wins). startGame starts the
 			// engine through engine.start, so holding that holds only the start.
-			let patchBytes = { loaded: 0, total: 0 };
+			const own = { loaded: 0, total: 0 };
+			const engineSays = { loaded: 0, total: 0 };
+			const showDownload = function () {
+				const loaded = own.loaded + engineSays.loaded;
+				const total = own.total + engineSays.total;
+				if (loaded > 0 && total > 0) {
+					showProgress('download', loaded / total);
+					if (loaded >= total && bootPhase === 'download') {
+						// Everything is in: what follows is the engine starting on
+						// this thread, the stretch a watchdog must not lose.
+						bootPhase = 'engine';
+					}
+				} else {
+					statusProgress.classList.add('indeterminate');
+					statusFill.style.transform = '';
+				}
+			};
+			// A pack the deploy cut into pieces is downloaded here and handed to the
+			// engine whole; any other file is the engine's to fetch, as before.
+			const pieces = GODOT_CONFIG['ldbgPieces'] || {};
+			const preloadFile = engine.preloadFile;
+			engine.preloadFile = function (file, path) {
+				const parts = typeof file === 'string' ? pieces[file] : null;
+				if (!parts) {
+					return preloadFile.call(engine, file, path);
+				}
+				return downloadParts(parts, own, showDownload).then(function (buffer) {
+					return preloadFile.call(engine, buffer, path);
+				});
+			};
 			if (patchName) {
-				patchBytes.total = (GODOT_CONFIG['fileSizes'] || {})[patchName] || 0;
-				const fetchPatch = function (attempt) {
-					patchBytes.loaded = 0;
-					return fetch(patchName).then(function (response) {
-						if (!response.ok) {
-							throw new Error('the patch did not download (' + response.status + ')');
-						}
-						const reader = response.body.getReader();
-						const parts = [];
-						const pump = function () {
-							return reader.read().then(function (chunk) {
-								if (chunk.done) {
-									return new Blob(parts).arrayBuffer();
-								}
-								parts.push(chunk.value);
-								patchBytes.loaded += chunk.value.length;
-								return pump();
-							});
-						};
-						return pump();
-					}).catch(function (err) {
-						if (attempt >= 4) {
-							throw err;
-						}
-						return new Promise(function (resolve) {
-							setTimeout(resolve, 1000);
-						}).then(function () {
-							return fetchPatch(attempt + 1);
-						});
-					});
-				};
-				const patchChecked = fetchPatch(1).then(function (buffer) {
+				const patchSize = (GODOT_CONFIG['fileSizes'] || {})[patchName] || 0;
+				const patchChecked = downloadParts([[patchName, patchSize]], own, showDownload).then(function (buffer) {
 					const madeFor = patchMadeFor(buffer);
 					if (madeFor !== patchBase) {
 						throw new Error(madeFor === null ? 'the patch is not a whole pack' : 'the patch is for base "' + madeFor + '"');
@@ -962,21 +1028,9 @@ function patchMadeFor(buffer) {
 			engine.startGame({
 				'mainPack': fullPackAsked ? fullPack : GODOT_CONFIG['mainPack'],
 				'onProgress': function (current, total) {
-					if (patchName && current > 0 && total > 0) {
-						current += patchBytes.loaded;
-						total += patchBytes.total;
-					}
-					if (current > 0 && total > 0) {
-						showProgress('download', current / total);
-						if (current >= total && bootPhase === 'download') {
-							// Everything is in: what follows is the engine starting on
-							// this thread, the stretch a watchdog must not lose.
-							bootPhase = 'engine';
-						}
-					} else {
-						statusProgress.classList.add('indeterminate');
-						statusFill.style.transform = '';
-					}
+					engineSays.loaded = current;
+					engineSays.total = total;
+					showDownload();
 				},
 			}).then(() => {
 				engineStarted = true;
