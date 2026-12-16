@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-BWbrYAx3P/98u+2YAWCHDOuBhilPbdqv8MJyIQzsKME='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-65huh3XtQKTF6fET1Eb+YF9ABaLPnee3ljTA9dJ9exI='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- The frame guard (docs/PEN_TEST_AUDIT.md P-09, the owner's pick of
@@ -557,13 +557,13 @@ window.addEventListener('keydown', function (event) {
 			</div>
 		</div>
 
-		<script src="index.js?v=6bb097973f5b"></script>
+		<script src="index.js?v=cfd1d18f9dbe"></script>
 		<script>
 if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-a7c3cb970c46.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"patch-d93fa79b1387.pck":745956,"index-a7c3cb970c46.pck":57070432,"index-986aa54a8f83.pck":57090524},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-d93fa79b1387.pck","ldbgFull":"index-986aa54a8f83.pck","ldbgBase":"b1c40382b9a4221a1aee6deee08694b2b9d8e713/1b8bc36020ce","ldbgPieces":{"index-a7c3cb970c46.pck":[["piece-3c2b42b57f74.pck",112],["piece-a09b9ca4013e.pck",3582352],["piece-c0c2333d401c.pck",2184656],["piece-488660ef9217.pck",5992384],["piece-88d9a55681cd.pck",4353040],["piece-0c43eb9e8c58.pck",5994224],["piece-489e8de32873.pck",5998976],["piece-43e72e2e9260.pck",4538400],["piece-c19058e540ef.pck",3044928],["piece-c2cd164c1110.pck",3921840],["piece-c8295974143f.pck",5922176],["piece-bdc705e4d448.pck",3770576],["piece-df078e7916e8.pck",2959136],["piece-68e7e8f34e3b.pck",4151664],["piece-cb2ee0f0f538.pck",655968]],"index-986aa54a8f83.pck":[["piece-c26eb0695594.pck",112],["piece-a09b9ca4013e.pck",3582352],["piece-c0c2333d401c.pck",2184656],["piece-488660ef9217.pck",5992384],["piece-88d9a55681cd.pck",4353040],["piece-0c43eb9e8c58.pck",5994224],["piece-489e8de32873.pck",5998976],["piece-43e72e2e9260.pck",4538400],["piece-c19058e540ef.pck",3044928],["piece-fd64b871e5a9.pck",3921888],["piece-c8295974143f.pck",5922176],["piece-bdc705e4d448.pck",3770576],["piece-245913da62d3.pck",2960848],["piece-9a4f7d1c5ef9.pck",4169856],["piece-5e6f387a308c.pck",656108]]}};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-6c28dc912b61.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"index-6c28dc912b61.pck":57207992},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPieces":{"index-6c28dc912b61.pck":[["piece-99815c15ef62.pck",112],["piece-cddb622795e4.pck",4117072],["piece-b9a99669c0f7.pck",2318688],["piece-c9478d7176f8.pck",2495584],["piece-63509b9b439d.pck",2753664],["piece-d8c74b2e6324.pck",2733952],["piece-18277ed75ea7.pck",191008],["piece-04417a1e21b4.pck",1614576],["piece-894381946c36.pck",3447840],["piece-10fde6069383.pck",311488],["piece-b654a4209902.pck",138832],["piece-40a08b7c2022.pck",93872],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-e518a6e3b214.pck",5146560],["piece-d59ace6a6b22.pck",2838544],["piece-f4ddd3fcdc22.pck",2539712],["piece-4e70dc0e845c.pck",783008],["piece-9827e4704384.pck",3645744],["piece-ef1d77c489d4.pck",48800],["piece-e819757de709.pck",1331952],["piece-a1ad904e6d9f.pck",272896],["piece-697d673029cd.pck",122512],["piece-c42be65415b3.pck",1288240],["piece-a720d4d1bcf7.pck",1277152],["piece-e6140a9f396d.pck",3793664],["piece-2940e4c086be.pck",124416],["piece-91472ff21255.pck",2210624],["piece-ace0297d9fb9.pck",2939600],["piece-8365cc14db9d.pck",656248]]},"ldbgStages":{"start":7,"boot":10,"face":12,"support":18,"farm":21,"dungeon":23,"hub":25,"rest":27}};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The shader pre-link (web/prelink.js) links nothing new while the engine
@@ -660,68 +660,399 @@ function patchMadeFor(buffer) {
 
 // <pack-pieces> The page's own downloads: the patch, and the game in the pieces
 // the deploy cut it into (tools/web_publish/pieces.mjs), because a browser keeps
-// no file as big as the whole. <list> is [name, bytes] in order; resolves to one
-// ArrayBuffer holding them end to end. Three at a time, so the engine's own
-// download beside them is not starved; each is tried four times, and one that
-// does not come whole is a failed try. <tally> is { loaded, total }, and
-// <moved> is called as it grows. publish.test.mjs runs this copy.
-function downloadParts(list, tally, moved) {
-	const size = list.reduce(function (sum, part) {
-		return sum + part[1];
-	}, 0);
-	tally.total += size;
-	const whole = new Uint8Array(size);
-	const waiting = [];
-	let offset = 0;
-	list.forEach(function (part) {
-		waiting.push({ name: part[0], size: part[1], at: offset });
-		offset += part[1];
-	});
-	const fetchPart = function (part, attempt) {
+// no file as big as the whole (docs/BROWSER_CLIENT.md, "The pack in pieces").
+// tools/web_publish/pieces.test.mjs runs this copy.
+
+// One file of exactly <size> bytes, tried four times a second apart; one that
+// does not come whole is a failed try. <moved> is told the bytes as they come,
+// and how many to take back when a try fails. Its `sent` is what crossed the wire
+// (0 from the browser's cache, -1 unknown). Uses nothing from the page: the Worker
+// below runs this same text.
+function fetchPiece(url, size, moved) {
+	const once = function (attempt) {
+		const whole = new Uint8Array(size);
 		let got = 0;
-		return fetch(part.name).then(function (response) {
+		return fetch(url).then(function (response) {
+			const name = url.slice(url.lastIndexOf('/') + 1);
 			if (!response.ok) {
-				throw new Error("Failed loading file '" + part.name + "' (" + response.status + ')');
+				throw new Error("Failed loading file '" + name + "' (" + response.status + ')');
 			}
 			const reader = response.body.getReader();
 			const pump = function () {
 				return reader.read().then(function (chunk) {
 					if (chunk.done) {
-						if (got !== part.size) {
-							throw new Error("'" + part.name + "' did not arrive whole");
+						if (got !== size) {
+							throw new Error("'" + name + "' did not arrive whole");
 						}
-						return undefined;
+						const timing = performance.getEntriesByName(url).pop();
+						whole.sent = timing ? timing.transferSize : -1;
+						return whole;
 					}
-					if (got + chunk.value.length > part.size) {
-						throw new Error("'" + part.name + "' is not the file expected");
+					if (got + chunk.value.length > size) {
+						throw new Error("'" + name + "' is not the file expected");
 					}
-					whole.set(chunk.value, part.at + got);
+					whole.set(chunk.value, got);
 					got += chunk.value.length;
-					tally.loaded += chunk.value.length;
-					moved();
+					moved(chunk.value.length);
 					return pump();
 				});
 			};
 			return pump();
 		}).catch(function (err) {
-			tally.loaded -= got;
+			moved(-got);
 			if (attempt >= 4) {
 				throw err;
 			}
 			return new Promise(function (resolve) {
 				setTimeout(resolve, 1000);
 			}).then(function () {
-				return fetchPart(part, attempt + 1);
+				return once(attempt + 1);
 			});
 		});
 	};
-	const next = function () {
-		const part = waiting.shift();
-		return part ? fetchPart(part, 1).then(next) : Promise.resolve();
+	return once(1);
+}
+
+// fetchPiece in a Worker, so a download goes on while the engine starts and the
+// game builds: each holds this thread for seconds on a slow laptop, and a
+// browser stops taking bytes in soon after its reader stops. Here instead where
+// a Worker cannot be made.
+const pieceWorker = (function () {
+	const waiting = new Map();
+	let next = 0;
+	let worker = null;
+	const here = function (job) {
+		fetchPiece(job.url, job.size, job.moved).then(job.resolve, job.reject);
 	};
-	return Promise.all([next(), next(), next()]).then(function () {
-		return whole.buffer;
+	try {
+		const text = 'const fetchPiece = ' + fetchPiece.toString() + ';\n'
+			+ 'onmessage = function (event) { const id = event.data[0];'
+			+ ' fetchPiece(event.data[1], event.data[2], function (bytes) { postMessage([id, bytes]); })'
+			+ '.then(function (piece) { postMessage([id, 0, piece, null, piece.sent], [piece.buffer]); },'
+			+ ' function (err) { postMessage([id, 0, null, err.message]); }); };';
+		worker = new Worker(URL.createObjectURL(new Blob([text], { type: 'text/javascript' })));
+		worker.onmessage = function (event) {
+			const job = waiting.get(event.data[0]);
+			if (!job) {
+				return;
+			}
+			if (event.data.length === 2) {
+				job.got += event.data[1];
+				job.moved(event.data[1]);
+				return;
+			}
+			waiting.delete(event.data[0]);
+			if (event.data[2]) {
+				event.data[2].sent = event.data[4];
+				job.resolve(event.data[2]);
+			} else {
+				job.reject(new Error(event.data[3]));
+			}
+		};
+		worker.onerror = function () {
+			worker = null;
+			waiting.forEach(function (job) {
+				job.moved(-job.got);
+				here(job);
+			});
+			waiting.clear();
+		};
+	} catch (err) {
+		worker = null;
+	}
+	return function (name, size, moved) {
+		return new Promise(function (resolve, reject) {
+			const job = { url: new URL(name, window.location.href).href, size: size, moved: moved, resolve: resolve, reject: reject, got: 0 };
+			if (!worker) {
+				here(job);
+				return;
+			}
+			next += 1;
+			waiting.set(next, job);
+			worker.postMessage([next, job.url, size]);
+		});
+	};
+}());
+
+// <list> is [name, bytes]: every one of them downloaded in that order, three at
+// a time, so the engine's own download beside them is not starved. <came> is
+// handed each with its place in the list.
+function downloadEach(list, moved, came) {
+	let at = 0;
+	const next = function () {
+		if (at >= list.length) {
+			return Promise.resolve();
+		}
+		const i = at;
+		at += 1;
+		return pieceWorker(list[i][0], list[i][1], moved).then(function (bytes) {
+			came(i, bytes);
+			return next();
+		});
+	};
+	return Promise.all([next(), next(), next()]);
+}
+
+// What a pack's directory says, "path" -> [first byte, byte after its last].
+function packDirectory(bytes) {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+	const fileBase = Number(view.getBigUint64(24, true));
+	let at = Number(view.getBigUint64(32, true));
+	const count = view.getUint32(at, true);
+	at += 4;
+	const decoder = new TextDecoder();
+	const files = new Map();
+	for (let i = 0; i < count; i++) {
+		const length = view.getUint32(at, true);
+		at += 4;
+		const name = decoder.decode(bytes.subarray(at, at + length)).replace(/\0+$/, '').replace(/^res:\/\//, '');
+		at += length;
+		const offset = fileBase + Number(view.getBigUint64(at, true));
+		files.set(name, [offset, offset + Number(view.getBigUint64(at + 8, true))]);
+		at += 36;
+	}
+	return files;
+}
+
+// The game while it downloads (docs/BROWSER_CLIENT.md, "Building while the game
+// downloads"). <list> is the pack's pieces in order; they are written into one
+// buffer, which is the very file the engine reads. <stages> says how many of
+// them, from the front, each part of the boot needs ({ start, boot, face, ... },
+// tools/web_publish/pieces.mjs laid the files out in the order the boot reads
+// them): the engine may start once "start" is in and the rest will not take
+// longer than HOLD_SECONDS, and the game asks for the others (PackArrivals).
+// Without <stages> everything comes first, as before.
+//
+// A file read before it is in -- none, if the deploy's order is right -- is
+// fetched there and then, holding the page: late, never wrong.
+//
+// <tool> is only ever set by a tool: 'record' notes every file the boot reads
+// and the stage it read it in; 'lazy' hands a piece over only once it is asked
+// for, the slowest network there could be.
+const HOLD_SECONDS = 20;
+function openPack(list, stages, moved, failed, tool) {
+	const pieces = [];
+	let total = 0;
+	list.forEach(function (piece) {
+		pieces.push({ name: piece[0], at: total, end: total + piece[1], here: false, held: null });
+		total += piece[1];
 	});
+	const last = pieces.length - 1;
+	const whole = new Uint8Array(total);
+	const began = performance.now();
+	const own = {
+		buffer: whole.buffer, loaded: 0, total: total, startBytes: total,
+		late: [], reads: [], came: [], wholeAt: 0, startedAt: 0,
+	};
+	let front = 0; // pieces in, with none missing before them
+	let left = pieces.length;
+	let group = 'start';
+	let files = null;
+	let places = null;
+	const seen = new Set();
+	let start = null;
+	const needs = stages && Number.isInteger(stages.start) ? stages : null;
+	let wanted = needs && tool === 'lazy' ? needs.start : pieces.length;
+	own.canStart = new Promise(function (resolve) {
+		start = resolve;
+	});
+
+	const isIn = function (count) {
+		if (front >= count) {
+			return true;
+		}
+		if (count > wanted) {
+			wanted = count;
+			pieces.forEach(function (piece, i) {
+				if (piece.held && i < wanted) {
+					take(i, piece.held);
+				}
+			});
+		}
+		return front >= count;
+	};
+	const look = function () {
+		if (!start) {
+			return;
+		}
+		if (left > 0) {
+			// What is left, at the pace so far.
+			const pace = own.loaded / Math.max(1, performance.now() - began);
+			const early = needs ? pieces[needs.start - 1].end : total;
+			own.startBytes = Math.max(early, own.loaded, total - pace * HOLD_SECONDS * 1000);
+			if (!needs || front < needs.start || !pieces[last].here) {
+				return;
+			}
+			if (tool !== 'lazy' && own.loaded < own.startBytes) {
+				return;
+			}
+		}
+		own.startedAt = performance.now();
+		const go = start;
+		start = null;
+		go(own.buffer);
+	};
+	const take = function (i, bytes) {
+		const piece = pieces[i];
+		if (piece.here) {
+			return;
+		}
+		if (i >= wanted && i !== last) {
+			piece.held = bytes;
+			return;
+		}
+		whole.set(bytes, piece.at);
+		piece.here = true;
+		piece.held = null;
+		left -= 1;
+		while (front < pieces.length && pieces[front].here) {
+			front += 1;
+		}
+		if (left === 0) {
+			own.wholeAt = performance.now();
+		}
+		look();
+	};
+	// The path of the file holding the byte <at>, or "".
+	const fileAt = function (at) {
+		if (!places) {
+			files = files || packDirectory(whole);
+			places = Array.from(files).sort(function (a, b) {
+				return a[1][0] - b[1][0] || a[1][1] - b[1][1];
+			});
+		}
+		let low = 0;
+		let high = places.length - 1;
+		while (low < high) {
+			const middle = (low + high + 1) >> 1;
+			if (places[middle][1][0] <= at) {
+				low = middle;
+			} else {
+				high = middle - 1;
+			}
+		}
+		return places.length && at >= places[low][1][0] && at < places[low][1][1] ? places[low][0] : '';
+	};
+	// Now, holding the page: the file is being read.
+	const fetchNow = function (i, at) {
+		const piece = pieces[i];
+		const file = fileAt(at);
+		const what = (file || 'a file') + ' (' + group + ')';
+		own.late.push(what);
+		wanted = Math.max(wanted, i + 1);
+		if (piece.held) {
+			take(i, piece.held);
+			return;
+		}
+		console.warn('[pack] ' + what + ' was read before it arrived; fetching ' + piece.name + ' now');
+		for (let attempt = 0; attempt < 3; attempt++) {
+			try {
+				// Its own address: the download of the same file may hold the cached one.
+				const request = new XMLHttpRequest();
+				request.open('GET', piece.name + '?now', false);
+				request.overrideMimeType('text/plain; charset=x-user-defined');
+				request.send();
+				const text = request.responseText;
+				if (request.status === 200 && text.length === piece.end - piece.at) {
+					const bytes = new Uint8Array(text.length);
+					for (let k = 0; k < text.length; k++) {
+						bytes[k] = text.charCodeAt(k) & 255;
+					}
+					take(i, bytes);
+					return;
+				}
+			} catch (err) {
+				// Tried again.
+			}
+		}
+		failed(new Error("Failed loading file '" + piece.name + "'"));
+	};
+	whole.buffer.ldbgRead = function (at, length) {
+		if (left > 0) {
+			for (let i = 0; i < pieces.length; i++) {
+				if (!pieces[i].here && pieces[i].at < at + length && pieces[i].end > at) {
+					fetchNow(i, at);
+				}
+			}
+		}
+		if (tool) {
+			const file = fileAt(at);
+			if (file && !seen.has(file)) {
+				seen.add(file);
+				own.reads.push([file, group]);
+			}
+			return true;
+		}
+		return left > 0;
+	};
+
+	// Everything is in.
+	own.whole = function () {
+		return left === 0;
+	};
+	// The stage <name> begins: whether all it reads is in. "ready" is the end of
+	// the boot, which needs everything.
+	own.stage = function (name) {
+		group = name;
+		if (name === 'ready') {
+			return isIn(pieces.length);
+		}
+		return left === 0 || (needs !== null && Number.isInteger(needs[name]) && isIn(needs[name]));
+	};
+	// Whether the resource at <path> is in, with every file the boot read before
+	// it: what it stands on is laid out ahead of it.
+	own.ready = function (path) {
+		if (left === 0) {
+			return true;
+		}
+		files = files || packDirectory(whole);
+		const name = path.replace(/^res:\/\//, '');
+		const has = function (file) {
+			const place = files.get(file);
+			if (!place) {
+				return true; // the patch's, which is in
+			}
+			let i = 0;
+			while (i < last && pieces[i].end < place[1]) {
+				i += 1;
+			}
+			return isIn(i + 1);
+		};
+		if (!has(name)) {
+			return false;
+		}
+		return [name + '.remap', name + '.import'].every(function (file) {
+			const place = files.get(file);
+			if (!place) {
+				return true;
+			}
+			if (!has(file)) {
+				return false;
+			}
+			const text = new TextDecoder().decode(whole.subarray(place[0], place[1]));
+			return Array.from(text.matchAll(/^path(?:\.\w+)?="res:\/\/([^"]+)"/gm)).every(function (found) {
+				return has(found[1]);
+			});
+		});
+	};
+
+	// The header and the directory first: the engine opens the file with them.
+	const order = pieces.map(function (piece, i) {
+		return i;
+	});
+	order.splice(1, 0, order.pop());
+	own.finished = downloadEach(order.map(function (i) {
+		return list[i];
+	}), function (bytes) {
+		own.loaded += bytes;
+		look();
+		moved();
+	}, function (i, bytes) {
+		own.came.push([list[order[i]][0], Math.round(performance.now()), bytes.sent]);
+		take(order[i], bytes);
+		moved();
+	}).catch(failed);
+	return own;
 }
 // </pack-pieces>
 
@@ -969,25 +1300,28 @@ function downloadParts(list, tally, moved) {
 			// build is loaded over the base's file instead (copyToFS writes the
 			// preloaded files in order, so the later one wins). startGame starts the
 			// engine through engine.start, so holding that holds only the start.
-			const own = { loaded: 0, total: 0 };
+			const patchSays = { loaded: 0, total: 0 };
 			const engineSays = { loaded: 0, total: 0 };
+			let pack = null;
+			let shownAt = 0;
 			const showDownload = function () {
-				const loaded = own.loaded + engineSays.loaded;
-				const total = own.total + engineSays.total;
+				if (bootPhase !== 'download') {
+					return;
+				}
+				// The game counts for as much of it as must be in before the engine starts.
+				const loaded = patchSays.loaded + engineSays.loaded + (pack ? Math.min(pack.loaded, pack.startBytes) : 0);
+				const total = patchSays.total + engineSays.total + (pack ? pack.startBytes : 0);
 				if (loaded > 0 && total > 0) {
-					showProgress('download', loaded / total);
-					if (loaded >= total && bootPhase === 'download') {
-						// Everything is in: what follows is the engine starting on
-						// this thread, the stretch a watchdog must not lose.
-						bootPhase = 'engine';
-					}
+					shownAt = Math.max(shownAt, loaded / total);
+					showProgress('download', shownAt);
 				} else {
 					statusProgress.classList.add('indeterminate');
 					statusFill.style.transform = '';
 				}
 			};
 			// A pack the deploy cut into pieces is downloaded here and handed to the
-			// engine whole; any other file is the engine's to fetch, as before.
+			// engine as soon as it can start on it, the rest landing in the same file
+			// as it comes (openPack); any other file is the engine's to fetch.
 			const pieces = GODOT_CONFIG['ldbgPieces'] || {};
 			const preloadFile = engine.preloadFile;
 			engine.preloadFile = function (file, path) {
@@ -995,13 +1329,29 @@ function downloadParts(list, tally, moved) {
 				if (!parts) {
 					return preloadFile.call(engine, file, path);
 				}
-				return downloadParts(parts, own, showDownload).then(function (buffer) {
+				const stages = file === GODOT_CONFIG['mainPack'] ? GODOT_CONFIG['ldbgStages'] : null;
+				const opened = openPack(parts, stages, showDownload, displayFailureNotice, window.__ldbgPackTool || '');
+				pack = opened;
+				window.LDBGPack = opened;
+				return opened.canStart.then(function (buffer) {
 					return preloadFile.call(engine, buffer, path);
 				});
 			};
+			const startEngine = engine.start;
+			engine.start = function (override) {
+				// What it needs is in: what follows is the engine starting on this
+				// thread, the stretch a watchdog must not lose.
+				bootPhase = 'engine';
+				return startEngine.call(engine, override);
+			};
 			if (patchName) {
 				const patchSize = (GODOT_CONFIG['fileSizes'] || {})[patchName] || 0;
-				const patchChecked = downloadParts([[patchName, patchSize]], own, showDownload).then(function (buffer) {
+				patchSays.total = patchSize;
+				const patchChecked = pieceWorker(patchName, patchSize, function (bytes) {
+					patchSays.loaded += bytes;
+					showDownload();
+				}).then(function (piece) {
+					const buffer = piece.buffer;
 					const madeFor = patchMadeFor(buffer);
 					if (madeFor !== patchBase) {
 						throw new Error(madeFor === null ? 'the patch is not a whole pack' : 'the patch is for base "' + madeFor + '"');
@@ -1036,9 +1386,6 @@ function downloadParts(list, tally, moved) {
 				engineStarted = true;
 				engineStartedAt = Date.now();
 				lastWordAt = engineStartedAt;
-				if (bootPhase === 'download') {
-					bootPhase = 'engine';
-				}
 				if (!gameReady) {
 					showProgress(bootPhase, bootFraction);
 				}
@@ -1046,6 +1393,10 @@ function downloadParts(list, tally, moved) {
 					const now = Date.now();
 					if (!initializing) {
 						clearInterval(fallback);
+					} else if (pack && !pack.whole()) {
+						// Still downloading: the waits below are the game's own.
+						lastWordAt = now;
+						engineStartedAt = now;
 					} else if (now - lastWordAt >= READY_TIMEOUT_MS || now - engineStartedAt >= READY_LIMIT_MS) {
 						clearInterval(fallback);
 						reveal();
