@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-65huh3XtQKTF6fET1Eb+YF9ABaLPnee3ljTA9dJ9exI='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-hO3xdfhnYqz7IlZLuBJm4r326+AEXQnonXZqmI95JiM='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- The frame guard (docs/PEN_TEST_AUDIT.md P-09, the owner's pick of
@@ -43,7 +43,7 @@
 		shader programs off the main thread while the game downloads (web/prelink.js).
 		The deploy names the manifest (tools/web_publish/fingerprint.mjs); a
 		local export has none and the script does nothing. -->
-		<script src="prelink.js?v=cc432887ec04" data-manifest="prelink-c7ee9b3af8fd.json" async></script>
+		<script src="prelink.js?v=ce5b0f063618" data-manifest="prelink-d30d021aa038.json" async></script>
 		<!--
 		LDBG's browser shell: Godot's default web shell with its loading overlay
 		replaced by the game's own -- the wordmark, with the five main-menu icons
@@ -521,7 +521,7 @@ window.addEventListener('keydown', function (event) {
 		</script>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src="auth_config.js?v=535f389cf33a"></script><script src="spacetime_bridge.js?v=b4f390a00f2e"></script>
+<script src="auth_config.js?v=535f389cf33a"></script><script src="spacetime_bridge.js?v=1f93339ea74c"></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -557,13 +557,13 @@ window.addEventListener('keydown', function (event) {
 			</div>
 		</div>
 
-		<script src="index.js?v=cfd1d18f9dbe"></script>
+		<script src="index.js?v=440f493ce673"></script>
 		<script>
 if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-6c28dc912b61.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"index-6c28dc912b61.pck":57207992},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPieces":{"index-6c28dc912b61.pck":[["piece-99815c15ef62.pck",112],["piece-cddb622795e4.pck",4117072],["piece-b9a99669c0f7.pck",2318688],["piece-c9478d7176f8.pck",2495584],["piece-63509b9b439d.pck",2753664],["piece-d8c74b2e6324.pck",2733952],["piece-18277ed75ea7.pck",191008],["piece-04417a1e21b4.pck",1614576],["piece-894381946c36.pck",3447840],["piece-10fde6069383.pck",311488],["piece-b654a4209902.pck",138832],["piece-40a08b7c2022.pck",93872],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-e518a6e3b214.pck",5146560],["piece-d59ace6a6b22.pck",2838544],["piece-f4ddd3fcdc22.pck",2539712],["piece-4e70dc0e845c.pck",783008],["piece-9827e4704384.pck",3645744],["piece-ef1d77c489d4.pck",48800],["piece-e819757de709.pck",1331952],["piece-a1ad904e6d9f.pck",272896],["piece-697d673029cd.pck",122512],["piece-c42be65415b3.pck",1288240],["piece-a720d4d1bcf7.pck",1277152],["piece-e6140a9f396d.pck",3793664],["piece-2940e4c086be.pck",124416],["piece-91472ff21255.pck",2210624],["piece-ace0297d9fb9.pck",2939600],["piece-8365cc14db9d.pck",656248]]},"ldbgStages":{"start":7,"boot":10,"face":12,"support":18,"farm":21,"dungeon":23,"hub":25,"rest":27}};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-6c28dc912b61.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"patch-30ba2341919a.pck":7848,"index-6c28dc912b61.pck":57207992,"index-2bf25c567a9a.pck":57208088},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-30ba2341919a.pck","ldbgFull":"index-2bf25c567a9a.pck","ldbgBase":"c784f958704c79714bf9d4b9cc5e74a22770c7be/b2590795d730","ldbgPieces":{"index-6c28dc912b61.pck":[["piece-99815c15ef62.pck",112],["piece-cddb622795e4.pck",4117072],["piece-b9a99669c0f7.pck",2318688],["piece-c9478d7176f8.pck",2495584],["piece-63509b9b439d.pck",2753664],["piece-d8c74b2e6324.pck",2733952],["piece-18277ed75ea7.pck",191008],["piece-04417a1e21b4.pck",1614576],["piece-894381946c36.pck",3447840],["piece-10fde6069383.pck",311488],["piece-b654a4209902.pck",138832],["piece-40a08b7c2022.pck",93872],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-e518a6e3b214.pck",5146560],["piece-d59ace6a6b22.pck",2838544],["piece-f4ddd3fcdc22.pck",2539712],["piece-4e70dc0e845c.pck",783008],["piece-9827e4704384.pck",3645744],["piece-ef1d77c489d4.pck",48800],["piece-e819757de709.pck",1331952],["piece-a1ad904e6d9f.pck",272896],["piece-697d673029cd.pck",122512],["piece-c42be65415b3.pck",1288240],["piece-a720d4d1bcf7.pck",1277152],["piece-e6140a9f396d.pck",3793664],["piece-2940e4c086be.pck",124416],["piece-91472ff21255.pck",2210624],["piece-ace0297d9fb9.pck",2939600],["piece-8365cc14db9d.pck",656248]],"index-2bf25c567a9a.pck":[["piece-d21e15362b97.pck",112],["piece-cddb622795e4.pck",4117072],["piece-b9a99669c0f7.pck",2318688],["piece-cc17197cdca1.pck",2495584],["piece-63509b9b439d.pck",2753664],["piece-d8c74b2e6324.pck",2733952],["piece-c2d1174cdacb.pck",191056],["piece-04417a1e21b4.pck",1614576],["piece-894381946c36.pck",3447840],["piece-cde065570b9a.pck",311488],["piece-b654a4209902.pck",138832],["piece-40a08b7c2022.pck",93872],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-e518a6e3b214.pck",5146560],["piece-701117900c8e.pck",2838544],["piece-5166000d3134.pck",2539744],["piece-3490fc367764.pck",783008],["piece-9827e4704384.pck",3645744],["piece-ef1d77c489d4.pck",48800],["piece-79b91da8ee3f.pck",1331968],["piece-a1ad904e6d9f.pck",272896],["piece-c49096cf8854.pck",122512],["piece-c42be65415b3.pck",1288240],["piece-0e960bb823c6.pck",1277152],["piece-e6140a9f396d.pck",3793664],["piece-fb00d3e2ba00.pck",124416],["piece-91472ff21255.pck",2210624],["piece-ace0297d9fb9.pck",2939600],["piece-f9ece853b751.pck",656248]]},"ldbgStages":{"start":7,"boot":10,"face":12,"support":18,"farm":21,"dungeon":23,"hub":25,"rest":27}};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The shader pre-link (web/prelink.js) links nothing new while the engine
@@ -668,12 +668,19 @@ function patchMadeFor(buffer) {
 // and how many to take back when a try fails. Its `sent` is what crossed the wire
 // (0 from the browser's cache, -1 unknown). Uses nothing from the page: the Worker
 // below runs this same text.
+//
+// A name that carries its own hash is taken from the browser's cache however old
+// the copy is ('force-cache'): its bytes can never be others. Asking the server
+// first is not free here: GitHub Pages dates every file by the deploy, so after
+// one it sends an unchanged file whole again (docs/BROWSER_CLIENT.md, "An
+// unchanged file stays"). A copy that did not come whole is fetched anew.
 function fetchPiece(url, size, moved) {
 	const once = function (attempt) {
 		const whole = new Uint8Array(size);
 		let got = 0;
-		return fetch(url).then(function (response) {
-			const name = url.slice(url.lastIndexOf('/') + 1);
+		const name = url.slice(url.lastIndexOf('/') + 1);
+		const cache = !/-[0-9a-f]{12}\.\w+$/.test(name) ? 'default' : attempt === 1 ? 'force-cache' : 'reload';
+		return fetch(url, { cache: cache }).then(function (response) {
 			if (!response.ok) {
 				throw new Error("Failed loading file '" + name + "' (" + response.status + ')');
 			}
@@ -776,8 +783,9 @@ const pieceWorker = (function () {
 
 // <list> is [name, bytes]: every one of them downloaded in that order, three at
 // a time, so the engine's own download beside them is not starved. <came> is
-// handed each with its place in the list.
-function downloadEach(list, moved, came) {
+// handed each with its place in the list. From the <first>-th on they wait for
+// <then>, when there is one.
+function downloadEach(list, moved, came, first, then) {
 	let at = 0;
 	const next = function () {
 		if (at >= list.length) {
@@ -785,12 +793,34 @@ function downloadEach(list, moved, came) {
 		}
 		const i = at;
 		at += 1;
-		return pieceWorker(list[i][0], list[i][1], moved).then(function (bytes) {
+		return (then && i >= first ? then : Promise.resolve()).then(function () {
+			return pieceWorker(list[i][0], list[i][1], moved);
+		}).then(function (bytes) {
 			came(i, bytes);
 			return next();
 		});
 	};
 	return Promise.all([next(), next(), next()]);
+}
+
+// Resolves once the engine's own file is in, or after a minute: only the order
+// of the download hangs on it (openPack).
+const ENGINE_WAIT_MS = 60000;
+function engineArrives() {
+	return new Promise(function (resolve) {
+		setTimeout(resolve, ENGINE_WAIT_MS);
+		try {
+			new PerformanceObserver(function (entries) {
+				if (entries.getEntries().some(function (entry) {
+					return /\.wasm(\?|$)/.test(entry.name);
+				})) {
+					resolve();
+				}
+			}).observe({ type: 'resource', buffered: true });
+		} catch (err) {
+			resolve();
+		}
+	});
 }
 
 // What a pack's directory says, "path" -> [first byte, byte after its last].
@@ -821,6 +851,11 @@ function packDirectory(bytes) {
 // tools/web_publish/pieces.mjs laid the files out in the order the boot reads
 // them): the engine may start once "start" is in and the rest will not take
 // longer than HOLD_SECONDS, and the game asks for the others (PackArrivals).
+// <engineIn> resolves once the engine's own file is in: it can start no sooner
+// than that, so the pieces it does not start on leave the line to it.
+// HOLD_SECONDS is about what a slow laptop takes to build the game: at 20 one held
+// the engine 5 s with its first pieces in, and had the last piece 28 s before the
+// loading screen lifted (docs/LOAD_SMOOTHNESS_AUDIT.md, L15).
 // Without <stages> everything comes first, as before.
 //
 // A file read before it is in -- none, if the deploy's order is right -- is
@@ -829,8 +864,8 @@ function packDirectory(bytes) {
 // <tool> is only ever set by a tool: 'record' notes every file the boot reads
 // and the stage it read it in; 'lazy' hands a piece over only once it is asked
 // for, the slowest network there could be.
-const HOLD_SECONDS = 20;
-function openPack(list, stages, moved, failed, tool) {
+const HOLD_SECONDS = 45;
+function openPack(list, stages, moved, failed, tool, engineIn) {
 	const pieces = [];
 	let total = 0;
 	list.forEach(function (piece) {
@@ -1051,7 +1086,7 @@ function openPack(list, stages, moved, failed, tool) {
 		own.came.push([list[order[i]][0], Math.round(performance.now()), bytes.sent]);
 		take(order[i], bytes);
 		moved();
-	}).catch(failed);
+	}, needs ? needs.start + 1 : 0, needs ? engineIn : null).catch(failed);
 	return own;
 }
 // </pack-pieces>
@@ -1151,6 +1186,9 @@ function openPack(list, stages, moved, failed, tool) {
 		done: function () {
 			gameReady = true;
 			bootPhase = 'ready';
+			if (window.LDBGPrelink && typeof window.LDBGPrelink.close === 'function') {
+				window.LDBGPrelink.close();
+			}
 			bootBeat();
 			maybeReveal();
 		},
@@ -1330,7 +1368,7 @@ function openPack(list, stages, moved, failed, tool) {
 					return preloadFile.call(engine, file, path);
 				}
 				const stages = file === GODOT_CONFIG['mainPack'] ? GODOT_CONFIG['ldbgStages'] : null;
-				const opened = openPack(parts, stages, showDownload, displayFailureNotice, window.__ldbgPackTool || '');
+				const opened = openPack(parts, stages, showDownload, displayFailureNotice, window.__ldbgPackTool || '', engineArrives());
 				pack = opened;
 				window.LDBGPack = opened;
 				return opened.canStart.then(function (buffer) {

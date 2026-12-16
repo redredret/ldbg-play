@@ -9,8 +9,10 @@
 // once (half the machine's cores, at most 8: inFlightFor) with
 // KHR_parallel_shader_compile, asking only COMPLETION_STATUS (which never
 // waits). Chrome's program cache belongs to the GPU process, so the engine's
-// context finds them there. Nothing of it runs on the page's thread: parsing
-// the manifest, rebuilding the sources and every WebGL call are the Worker's.
+// context finds them there. Parsing the manifest, rebuilding the sources and
+// the slow links are the Worker's. Each one it finishes the page then links
+// in the engine's own context -- a hit by then -- and keeps for the engine, so
+// the machine running short of memory cannot undo the work (keeper).
 // It links nothing new while the engine starts (hold/release, called by the
 // page's shell around engine.start): its compiles beside that one long task
 // made it 2.2 s longer at 4x CPU (docs/LOAD_SMOOTHNESS_AUDIT.md, L10).
@@ -59,6 +61,9 @@
 			return {
 				get vertex() { return text(entry[0]); },
 				get fragment() { return text(entry[1]); },
+				texts: [entry[0], entry[1]],
+				// How many times the engine links it (an older manifest does not say).
+				count: entry[4] || 1,
 				bindings: entry[2] || [],
 				feedback: entry[3] || null,
 				// How much there is to compile, from the run lengths alone.
@@ -85,6 +90,176 @@
 	function inFlightFor(processors) {
 		const count = Math.floor(Number(processors) || 4);
 		return Math.max(1, Math.min(8, Math.floor(count / 2)));
+	}
+
+	// The programs, linked again in the engine's own context and KEPT there, for
+	// the engine to be given instead of linking its own (take, called by the
+	// engine's glue: tools/web_glue/kept_programs.mjs). The browser's program
+	// cache, which the engine's links used to depend on alone, is emptied when the
+	// machine runs short of memory: an 8 GB laptop's visit waited 10 s on 61
+	// programs the pre-link had finished 23 s before, and telling Chrome there is
+	// memory pressure reproduces it (docs/LOAD_SMOOTHNESS_AUDIT.md, L15). A linked
+	// program is not the cache's to drop.
+	//
+	// gl: the engine's context. The engine's calls for a source this knows do
+	// nothing until its program is linked: it is then given the kept one, or, with
+	// none to give, the calls are made after all.
+	function keeper(gl) {
+		const COMPILE_STATUS = 0x8B81;
+		const real = {};
+		['shaderSource', 'compileShader', 'getShaderParameter', 'getShaderInfoLog', 'attachShader',
+			'bindAttribLocation', 'transformFeedbackVaryings', 'linkProgram'].forEach(function (name) {
+			real[name] = gl[name];
+		});
+		const call = function (name, args) {
+			return real[name].apply(gl, args);
+		};
+		const texts = []; // [source, the page's own shader of it]
+		const known = new Map(); // source -> its number
+		const kept = new Map(); // the program's key -> the linked programs
+		const waiting = new Map(); // the engine's shader -> its source's number
+		const built = new Map(); // the engine's program -> { shaders, bindings, feedback }
+		let open = true;
+		const keyOf = function (vertex, fragment, bindings, feedback) {
+			return vertex + ' ' + fragment + ' ' + JSON.stringify([bindings, feedback || null]);
+		};
+		const shaderOf = function (index, type) {
+			const entry = texts[index];
+			if (!entry[1]) {
+				entry[1] = gl.createShader(type);
+				call('shaderSource', [entry[1], entry[0]]);
+				call('compileShader', [entry[1]]);
+			}
+			return entry[1];
+		};
+		const buildOf = function (program) {
+			if (!built.has(program)) {
+				built.set(program, { shaders: [], bindings: [], feedback: null });
+			}
+			return built.get(program);
+		};
+		const own = {
+			shaderSource: function (shader, text) {
+				const index = known.get(text);
+				if (index === undefined) {
+					waiting.delete(shader);
+					call('shaderSource', [shader, text]);
+				} else {
+					waiting.set(shader, index);
+				}
+			},
+			compileShader: function (shader) {
+				if (!waiting.has(shader)) {
+					call('compileShader', [shader]);
+				}
+			},
+			getShaderParameter: function (shader, what) {
+				return waiting.has(shader) && what === COMPILE_STATUS ? true : call('getShaderParameter', [shader, what]);
+			},
+			getShaderInfoLog: function (shader) {
+				return waiting.has(shader) ? '' : call('getShaderInfoLog', [shader]);
+			},
+			attachShader: function (program, shader) {
+				buildOf(program).shaders.push(shader);
+				call('attachShader', [program, shader]);
+			},
+			bindAttribLocation: function (program, index, name) {
+				buildOf(program).bindings.push([index, name]);
+				call('bindAttribLocation', [program, index, name]);
+			},
+			transformFeedbackVaryings: function (program, names, mode) {
+				buildOf(program).feedback = [Array.from(names), mode];
+				call('transformFeedbackVaryings', [program, names, mode]);
+			},
+			linkProgram: function (program) {
+				const entry = built.get(program);
+				built.delete(program);
+				(entry ? entry.shaders : []).forEach(function (shader) {
+					if (waiting.has(shader)) {
+						const text = texts[waiting.get(shader)][0];
+						waiting.delete(shader);
+						call('shaderSource', [shader, text]);
+						call('compileShader', [shader]);
+					}
+				});
+				call('linkProgram', [program]);
+			},
+		};
+		Object.keys(own).forEach(function (name) {
+			gl[name] = own[name];
+		});
+		return {
+			// One the Worker has finished: { vertex: [number, source], fragment,
+			// bindings, feedback, count }, count being how many the engine links.
+			add: function (entry) {
+				if (!open) {
+					return;
+				}
+				[entry.vertex, entry.fragment].forEach(function (text) {
+					if (!texts[text[0]]) {
+						texts[text[0]] = [text[1], null];
+						known.set(text[1], text[0]);
+					}
+				});
+				const key = keyOf(entry.vertex[0], entry.fragment[0], entry.bindings, entry.feedback);
+				const programs = [];
+				for (let i = 0; i < entry.count; i++) {
+					const program = gl.createProgram();
+					call('attachShader', [program, shaderOf(entry.vertex[0], gl.VERTEX_SHADER)]);
+					call('attachShader', [program, shaderOf(entry.fragment[0], gl.FRAGMENT_SHADER)]);
+					entry.bindings.forEach(function (binding) {
+						call('bindAttribLocation', [program, binding[0], binding[1]]);
+					});
+					if (entry.feedback) {
+						call('transformFeedbackVaryings', [program, entry.feedback[0], entry.feedback[1]]);
+					}
+					call('linkProgram', [program]);
+					programs.push(program);
+				}
+				kept.set(key, programs);
+			},
+			// The kept program for one the engine is about to link, or null.
+			take: function (program) {
+				const entry = built.get(program);
+				if (!entry || entry.shaders.length !== 2) {
+					return null;
+				}
+				const numbers = entry.shaders.map(function (shader) {
+					return waiting.get(shader);
+				});
+				const programs = kept.get(keyOf(numbers[0], numbers[1], entry.bindings, entry.feedback))
+					|| kept.get(keyOf(numbers[1], numbers[0], entry.bindings, entry.feedback));
+				if (!programs || programs.length === 0) {
+					return null;
+				}
+				built.delete(program);
+				entry.shaders.forEach(function (shader) {
+					waiting.delete(shader);
+				});
+				return programs.shift();
+			},
+			// The game is up: what it never asked for, and the sources, let go.
+			close: function () {
+				open = false;
+				Object.keys(own).forEach(function (name) {
+					delete gl[name];
+				});
+				kept.forEach(function (programs) {
+					programs.forEach(function (program) {
+						gl.deleteProgram(program);
+					});
+				});
+				texts.forEach(function (entry) {
+					if (entry[1]) {
+						gl.deleteShader(entry[1]);
+					}
+				});
+				texts.length = 0;
+				[known, kept, waiting, built].forEach(function (map) {
+					map.clear();
+				});
+			},
+		};
 	}
 
 	// The Worker. Self-contained: it is sent as source, with decode beside it.
@@ -156,13 +331,29 @@
 				finish({ skipped: 'no parallel compile' });
 				return;
 			}
-			fetch(url).then(function (response) {
+			// Its name carries its hash: the browser's copy is right however old.
+			fetch(url, { cache: 'force-cache' }).then(function (response) {
 				return response.ok ? response.json() : Promise.reject(new Error('manifest ' + response.status));
 			}).then(function (manifest) {
 				(manifest.extensions || []).forEach(function (name) {
 					gl.getExtension(name);
 				});
 				const programs = decode(manifest);
+				// The engine's context settings, with which the page opens it early
+				// to keep the programs in; a manifest without them keeps none.
+				if (manifest.context) {
+					report({ context: manifest.context, extensions: manifest.extensions || [] });
+				}
+				// A source goes to the page once, with the first program of it.
+				const sent = [];
+				const text = function (entry, which) {
+					const index = entry.texts[which];
+					if (sent[index]) {
+						return [index, ''];
+					}
+					sent[index] = true;
+					return [index, which === 0 ? entry.vertex : entry.fragment];
+				};
 				// The smallest first. With a few in flight, the largest first
 				// left the gate's own programs to the end of the queue: the gate's
 				// first frame linked them itself, 0.3 s longer at 4x CPU, and the
@@ -225,6 +416,11 @@
 							gl.deleteProgram(entry[0]);
 							pending.splice(i, 1);
 							linked++;
+							if (manifest.context) {
+								const ready = entry[4];
+								report({ keep: { vertex: text(ready, 0), fragment: text(ready, 1),
+									bindings: ready.bindings, feedback: ready.feedback, count: ready.count } });
+							}
 						}
 					}
 					if (linked > told && performance.now() - toldAt >= PROGRESS_MS) {
@@ -262,7 +458,9 @@
 	// heldAt / releasedAt: when the page last held it and let it go (hold).
 	// linkMs / slowLinks: the Worker's own link times, all of them summed and the
 	// slow ones by program (the laptop test reads them, docs/LAPTOP_TEST.md).
-	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false, heldAt: 0, releasedAt: 0, linkMs: 0, slowLinks: [] };
+	// kept / taken: programs the page holds linked in the engine's context, and how
+	// many of them the engine has been given. keepMs: the page's own time on them.
+	const state = { programs: 0, linked: 0, startedAt: 0, doneAt: 0, skipped: '', inFlight: 0, bounded: false, heldAt: 0, releasedAt: 0, linkMs: 0, slowLinks: [], kept: 0, taken: 0, keepMs: 0 };
 	// The Worker, once there is one; until then a hold is only remembered.
 	let worker = null;
 	let held = false;
@@ -299,7 +497,51 @@
 			worker.postMessage({ hold: true });
 		}
 	};
-	window.LDBGPrelink = { decode: decode, inFlightFor: inFlightFor, state: state, hold: hold, release: release };
+	let keeping = null;
+	let closed = false;
+	// The engine's context, opened with the engine's own settings before it asks:
+	// its own getContext is then given this one. Any trouble keeps nothing, and the
+	// engine links for itself as it always did.
+	const open = function (settings, extensions) {
+		try {
+			const canvas = document.getElementById('canvas');
+			const gl = canvas && !closed ? canvas.getContext('webgl2', settings) : null;
+			if (gl) {
+				extensions.forEach(function (extension) {
+					gl.getExtension(extension);
+				});
+				keeping = keeper(gl);
+			}
+		} catch (err) {
+			keeping = null;
+		}
+	};
+	const keep = function (entry) {
+		if (!keeping) {
+			return;
+		}
+		const began = performance.now();
+		keeping.add(entry);
+		state.kept += entry.count;
+		state.keepMs += performance.now() - began;
+	};
+	// Called by the engine's glue for every program it links.
+	const take = function (program) {
+		const given = keeping ? keeping.take(program) : null;
+		if (given) {
+			state.taken++;
+		}
+		return given;
+	};
+	// The game is up (the page's shell): nothing more is kept.
+	const close = function () {
+		closed = true;
+		if (keeping) {
+			keeping.close();
+			keeping = null;
+		}
+	};
+	window.LDBGPrelink = { decode: decode, inFlightFor: inFlightFor, keeper: keeper, state: state, hold: hold, release: release, take: take, close: close };
 
 	const script = document.currentScript;
 	const name = script && script.dataset ? script.dataset.manifest : '';
@@ -335,12 +577,39 @@
 		return;
 	}
 	state.startedAt = Math.round(performance.now());
-	worker.onmessage = function (event) {
-		Object.assign(state, event.data);
-		if (event.data.done) {
+	// One program to a message, so the page's own work comes between them; one
+	// that arrives while the engine starts waits its turn behind it.
+	const receive = function (data) {
+		if (data.context) {
+			open(data.context, data.extensions);
+			return;
+		}
+		if (data.keep) {
+			keep(data.keep);
+			return;
+		}
+		Object.assign(state, data);
+		if (data.done) {
 			state.doneAt = Math.round(performance.now());
 			worker.terminate();
 			URL.revokeObjectURL(source);
+		}
+	};
+	// On a slow machine the manifest is read before the page has got as far as
+	// its canvas: everything the Worker says then waits until it has.
+	let unread = null;
+	worker.onmessage = function (event) {
+		if (unread) {
+			unread.push(event.data);
+		} else if (event.data.context && document.readyState === 'loading' && !document.getElementById('canvas')) {
+			unread = [event.data];
+			document.addEventListener('DOMContentLoaded', function () {
+				const said = unread;
+				unread = null;
+				said.forEach(receive);
+			}, { once: true });
+		} else {
+			receive(event.data);
 		}
 	};
 	worker.onerror = function () {
