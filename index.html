@@ -2,9 +2,22 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-T6DUpUgI0rS9yII33LasQacnjXgEg+4z96Zt8Rj8pJ4='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-AfcvYm1PqblAkAX90Xn4QXGlynWcgye74+IO7iH2M/Q='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-Hu6Ucb9wCHqipPFP89V2P7s7pOm5YGQ/RFRhyHMpeq0=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-cMxUyKd76P0eaNau5nYF3rtAAGQOTn/D+QrKrI0es5E=' 'sha256-hQd3IV1xGRjYbBlUlWs+2NVNB7sVsn2W0vLF+1yuN8Y='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-8/vJjEvIePogmAxkEmVfPTYJt2+4Ir/ri/fqg+xDUXA='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
+		<!-- What a search result and a pasted link show: the landing page's words
+		and its card, by full address (a preview does not resolve a short one).
+		Held to the landing page by spacetimedb/test/landing_seo.test.ts. -->
+		<meta name="description" content="Play LDBG, a free falling-block RPG, in your browser. Every line you clear hits a monster. No download, and you can try it without an account.">
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content="LDBG">
+		<meta property="og:url" content="https://play.ldbg.net/">
+		<meta property="og:title" content="Play LDBG · A Free Falling-Block RPG">
+		<meta property="og:description" content="A free falling-block RPG. Every line you clear hits a monster.">
+		<meta property="og:image" content="https://ldbg.net/img/social_card.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta name="twitter:card" content="summary_large_image">
 		<!-- The frame guard (docs/PEN_TEST_AUDIT.md P-09, the owner's pick of
 		2026-12-03, "refuse"): the page is hidden until a script has seen it is
 		its own window, so a site framing it -- to lay a decoy over the canvas
@@ -43,7 +56,7 @@
 		shader programs off the main thread while the game downloads (web/prelink.js).
 		The deploy names the manifest (tools/web_publish/fingerprint.mjs); a
 		local export has none and the script does nothing. -->
-		<script src="prelink.js?v=ce5b0f063618" data-manifest="prelink-424376daba60.json" async></script>
+		<script src="prelink.js?v=ce5b0f063618" data-manifest="prelink-e9ebaac32840.json" async></script>
 		<!--
 		LDBG's browser shell: Godot's default web shell with its loading overlay
 		replaced by the game's own -- the wordmark, with the five main-menu icons
@@ -217,6 +230,27 @@ Content-Security-Policy allows no inline style (tools/web_glue/csp.mjs). */
 	color: var(--muted);
 }
 
+/* A tip for the wait, under everything (docs/BROWSER_CLIENT.md, "The loading
+   tips"). Plain text of the page's own; it fades on the compositor. */
+#loading-tip {
+	position: absolute;
+	left: 50%;
+	bottom: 5%;
+	transform: translateX(-50%);
+	width: min(calc(100vw - 32px), 640px);
+	margin: 0;
+	text-align: center;
+	font-size: 17px;
+	line-height: 1.4;
+	color: var(--ink);
+	opacity: 0;
+	transition: opacity 300ms ease;
+}
+
+#loading-tip.shown {
+	opacity: 1;
+}
+
 /* A device with no fine pointer (a phone, a tablet) is told before the engine
    downloads that the game needs a keyboard or a controller (GA-17 of
    docs/GAME_AUDIT_2026_11.md), and may load it anyway. */
@@ -282,6 +316,22 @@ Content-Security-Policy allows no inline style (tools/web_glue/csp.mjs). */
 	padding: 10px 6px;
 }
 
+/* A phone held sideways has no room under the logo: while the note is up the
+   logo and its icons are drawn smaller on the left, the note on the right. */
+@media (max-height: 520px) and (min-width: 560px) {
+	#status:has(#device-note:not([hidden])) #stage {
+		transform: translateX(-24vw) scale(0.55);
+	}
+
+	#device-note {
+		left: auto;
+		right: 3%;
+		bottom: 50%;
+		transform: translateY(50%);
+		width: min(46vw, 380px);
+	}
+}
+
 #status-notice {
 	display: none;
 	position: absolute;
@@ -298,6 +348,78 @@ Content-Security-Policy allows no inline style (tools/web_glue/csp.mjs). */
 	padding: 1rem;
 	text-align: center;
 	z-index: 3;
+}
+
+/* The graphics stopped (the browser took the page's WebGL context away and the
+   game cannot draw again): the loading screen's ground and wordmark, one line
+   and RELOAD (docs/BROWSER_CLIENT.md, "When the graphics stop"). Over
+   everything, and it never goes away by itself. */
+#graphics-lost {
+	position: fixed;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 26px;
+	padding: 24px;
+	box-sizing: border-box;
+	background:
+		radial-gradient(ellipse at 50% 46%, rgba(230, 200, 136, 0.10), transparent 55%),
+		radial-gradient(ellipse at 50% 50%, var(--slate), var(--night) 75%);
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	text-align: center;
+	z-index: 1000;
+	animation: fade-in 240ms ease both;
+}
+
+#graphics-lost[hidden] {
+	display: none;
+}
+
+#graphics-lost:focus {
+	outline: none;
+}
+
+#graphics-lost img {
+	width: min(var(--logo-w), 60vh);
+	filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+}
+
+#graphics-lost-body {
+	margin: 0;
+	font-size: 19px;
+	line-height: 1.4;
+	color: var(--ink);
+}
+
+#graphics-lost-reload {
+	font: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	min-width: 168px;
+	min-height: 46px;
+	padding: 0 22px;
+	border-radius: 8px;
+	border: 1px solid var(--gold-deep);
+	background: #5a4c33;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+#graphics-lost-reload:hover {
+	background: #6b5a3d;
+}
+
+#graphics-lost-reload:active {
+	background: #47391f;
+	transform: translateY(1px);
+}
+
+#graphics-lost-reload:focus-visible {
+	outline: 2px solid var(--gold);
+	outline-offset: 2px;
 }
 
 @keyframes logo-in {
@@ -416,6 +538,51 @@ window.addEventListener('keydown', function (event) {
 }, true);
 		</script>
 		<script>
+// The graphics stopped: the browser took the canvas's WebGL context away (a
+// graphics driver restarting, a laptop waking, a GPU process that died). The
+// engine cannot draw again after it, even where the browser hands the context
+// back, so the page says so and offers the one thing that works, a reload.
+//
+// Heard on the window, before the canvas's own listener: that one is the
+// engine's, a browser alert box in the engine's words, and it asks for the
+// context back, which would only have the engine drawing with things that no
+// longer exist. Not asked for, the context stays lost and the card stays true.
+//
+// The game goes on running unseen. It hears of this from the bridge
+// (graphicsLost), pauses a run played alone, and keeps the report
+// (docs/CLIENT_PROBLEMS.md). It is never stopped here: another player's round
+// or duel does not wait for this page.
+//
+// The card says nothing about the run, because what a reload costs depends on
+// which run it is (docs/BROWSER_CLIENT.md, "When the graphics stop").
+window.addEventListener('webglcontextlost', function (event) {
+	if (event.target !== document.getElementById('canvas')) {
+		return;
+	}
+	event.stopImmediatePropagation();
+	const card = document.getElementById('graphics-lost');
+	if (!card || !card.hidden) {
+		return;
+	}
+	try {
+		window.LDBGSpacetime.noteGraphicsLost();
+	} catch (err) {
+		// No bridge, or an older one: the card is what matters.
+	}
+	// Fullscreen shows the canvas alone, and the card with it would be unseen.
+	if (document.fullscreenElement && document.exitFullscreen) {
+		document.exitFullscreen().catch(function () {});
+	}
+	card.hidden = false;
+	document.getElementById('graphics-lost-reload').addEventListener('click', function () {
+		window.location.reload();
+	});
+	// The card takes the keys, not its button: a player hammering Space through
+	// the loss must not press RELOAD before they have read a word. Tab reaches it.
+	card.focus();
+}, true);
+		</script>
+		<script>
 // The loading screen's sound: loading/intro.wav, one clip scored to the
 // animation below (art/audio/sfx_briefs.json, loading_intro): a bloom as the
 // wordmark pops in, a soft whump as the gold ring leaves it at 480 ms, and a
@@ -521,7 +688,7 @@ window.addEventListener('keydown', function (event) {
 		</script>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src="auth_config.js?v=535f389cf33a"></script><script src="spacetime_bridge.js?v=dd640b442efc"></script>
+<script src="auth_config.js?v=535f389cf33a"></script><script src="spacetime_bridge.js?v=9cc6ec0946b9"></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -531,6 +698,12 @@ window.addEventListener('keydown', function (event) {
 		<noscript>
 			Your browser doesn't support JavaScript.
 		</noscript>
+
+		<div id="graphics-lost" role="alertdialog" aria-labelledby="graphics-lost-body" tabindex="-1" hidden>
+			<img src="loading/ldbg_wordmark.svg" alt="LDBG">
+			<p id="graphics-lost-body">The graphics stopped working, so the game needs a reload.</p>
+			<button id="graphics-lost-reload" type="button">RELOAD</button>
+		</div>
 
 		<div id="status">
 			<div id="stage">
@@ -546,6 +719,7 @@ window.addEventListener('keydown', function (event) {
 					<div id="status-label">LOADING</div>
 				</div>
 			</div>
+			<p id="loading-tip"></p>
 			<div id="status-notice"></div>
 			<div id="device-note" role="dialog" aria-labelledby="device-note-title" hidden>
 				<p id="device-note-title">LDBG needs a keyboard or controller</p>
@@ -557,13 +731,76 @@ window.addEventListener('keydown', function (event) {
 			</div>
 		</div>
 
+		<script>
+// The loading tips (the owner's pick FH-10, 2026-12-21): one short line at a
+// time, changing every few seconds. They are here, in the page, so they wait for
+// nothing and download nothing; while the engine holds the page's thread the
+// line on show simply stays. Somebody new gets them in order, the basics first;
+// somebody who has played before (the game has saved their tab icon) starts
+// anywhere. Every line must be true of the game: check it when a rule changes.
+// <tips>
+const LOADING_TIPS = [
+	'Fill a line from side to side to clear it.',
+	'The faint piece shows where yours will land.',
+	"Try not to leave holes. A line with a hole in it can't clear.",
+	'Keep your stack low. It gives you time to think.',
+	'Save a piece for later with the HOLD key.',
+	'Clearing 4 lines at once is worth far more than 1 at a time.',
+	'The Farm is a safe place to practice and gather materials.',
+	'In a dungeon, every line you clear hits the enemy.',
+	"Clearing lines also slows the enemy's next attack.",
+	'In a dungeon, it hurts when your stack reaches the top.',
+	'Turn your materials into weapons and armor in Craft.',
+	'Gear only helps once you put it on, in your Inventory.',
+	'Each level gives you points. Spend them in Upgrade.',
+	'Hand in your finished quests to get their rewards.',
+	'Lost a fight? Get better gear on the Farm and try again.',
+	'You can change every key in Settings.',
+];
+// </tips>
+(function () {
+	const EVERY_MS = 6000;
+	const FADE_MS = 320;
+	const tip = document.getElementById('loading-tip');
+	const overlay = document.getElementById('status');
+	const note = document.getElementById('device-note');
+	const notice = document.getElementById('status-notice');
+	let at = 0;
+	try {
+		if (window.localStorage.getItem('ldbg.favicon')) {
+			at = Math.floor(Math.random() * LOADING_TIPS.length);
+		}
+	} catch (err) {
+		// Storage can be blocked; the basics first, then.
+	}
+	const show = function () {
+		tip.textContent = LOADING_TIPS[at % LOADING_TIPS.length];
+		at += 1;
+		tip.classList.add('shown');
+	};
+	const first = setTimeout(show, 900);
+	const turn = setInterval(function () {
+		if (!overlay.isConnected || overlay.classList.contains('leaving')) {
+			clearTimeout(first);
+			clearInterval(turn);
+			return;
+		}
+		if (!note.hidden || notice.style.display === 'block') {
+			tip.classList.remove('shown');
+			return;
+		}
+		tip.classList.remove('shown');
+		setTimeout(show, FADE_MS);
+	}, EVERY_MS);
+}());
+		</script>
 		<script src="index.js?v=440f493ce673"></script>
 		<script>
 if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-f86a3f4382bb.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"patch-588895f94ee2.pck":371032,"index-f86a3f4382bb.pck":59405468,"index-7f7dd1388448.pck":59428916},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-588895f94ee2.pck","ldbgFull":"index-7f7dd1388448.pck","ldbgBase":"d62bf4a00b99ab9157b7cf0717d97e8ab6610f69/5630d169d1f1","ldbgPieces":{"index-f86a3f4382bb.pck":[["piece-ae11324b82fc.pck",112],["piece-205b213fa004.pck",3916352],["piece-95851e77cdbb.pck",2404880],["piece-c3679d38d865.pck",2620000],["piece-6cf9ea1ea8da.pck",2887232],["piece-d8c74b2e6324.pck",2733952],["piece-8fbfec28c0c1.pck",194832],["piece-bd690a9f7979.pck",2052976],["piece-d42cd66255f0.pck",3497184],["piece-25f22580a4e6.pck",323920],["piece-b654a4209902.pck",138832],["piece-a24c06efdce2.pck",93888],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-25e85e2bd222.pck",5137232],["piece-249bf8612877.pck",2838688],["piece-308db1d85fe4.pck",2582224],["piece-1b465d2df199.pck",773344],["piece-da47d4609542.pck",3729856],["piece-b45aae4597f1.pck",48944],["piece-db45c4562c83.pck",1331872],["piece-605ce2170a7a.pck",339920],["piece-1f49bc5c31b6.pck",122992],["piece-07ce22c46e5a.pck",1475920],["piece-45cc6f858cca.pck",1285344],["piece-57deaa18d13f.pck",4502208],["piece-8cec0233d111.pck",125232],["piece-fe3de7788e8f.pck",2485872],["piece-0d8bfda07443.pck",3126208],["piece-eaf8e76f9307.pck",663820]],"index-7f7dd1388448.pck":[["piece-1339285a778b.pck",112],["piece-fa53523005bd.pck",3915248],["piece-95851e77cdbb.pck",2404880],["piece-cf67f43d198a.pck",2620592],["piece-53865acdabf5.pck",2895040],["piece-d8c74b2e6324.pck",2733952],["piece-17f74af17375.pck",194880],["piece-bd690a9f7979.pck",2052976],["piece-026968d732b4.pck",3497184],["piece-9912c1536150.pck",323936],["piece-b654a4209902.pck",138832],["piece-a24c06efdce2.pck",93888],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-25e85e2bd222.pck",5137232],["piece-a3c841451bea.pck",2838688],["piece-8b55806ca28b.pck",2582752],["piece-0549f04f560a.pck",773392],["piece-da47d4609542.pck",3729856],["piece-b45aae4597f1.pck",48944],["piece-43b1c1bc53ef.pck",1331856],["piece-605ce2170a7a.pck",339920],["piece-760da5ccba34.pck",122992],["piece-07ce22c46e5a.pck",1475920],["piece-a418b8e140da.pck",1285328],["piece-57deaa18d13f.pck",4502208],["piece-c1b354e6d349.pck",125232],["piece-fe3de7788e8f.pck",2485872],["piece-0d8bfda07443.pck",3126208],["piece-9fd71994e024.pck",15088],["piece-8cc066cca03f.pck",664276]]},"ldbgStages":{"start":7,"boot":10,"face":12,"support":18,"farm":21,"dungeon":23,"hub":25,"rest":27}};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-226b10210f30","mainPack":"index-f86a3f4382bb.pck","experimentalVK":false,"fileSizes":{"index-226b10210f30.wasm":26349681,"patch-d7f3dd560e22.pck":4285316,"index-f86a3f4382bb.pck":59405468,"index-56f189b0144f.pck":59717012},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-d7f3dd560e22.pck","ldbgFull":"index-56f189b0144f.pck","ldbgBase":"d62bf4a00b99ab9157b7cf0717d97e8ab6610f69/5630d169d1f1","ldbgPieces":{"index-f86a3f4382bb.pck":[["piece-ae11324b82fc.pck",112],["piece-205b213fa004.pck",3916352],["piece-95851e77cdbb.pck",2404880],["piece-c3679d38d865.pck",2620000],["piece-6cf9ea1ea8da.pck",2887232],["piece-d8c74b2e6324.pck",2733952],["piece-8fbfec28c0c1.pck",194832],["piece-bd690a9f7979.pck",2052976],["piece-d42cd66255f0.pck",3497184],["piece-25f22580a4e6.pck",323920],["piece-b654a4209902.pck",138832],["piece-a24c06efdce2.pck",93888],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-25e85e2bd222.pck",5137232],["piece-249bf8612877.pck",2838688],["piece-308db1d85fe4.pck",2582224],["piece-1b465d2df199.pck",773344],["piece-da47d4609542.pck",3729856],["piece-b45aae4597f1.pck",48944],["piece-db45c4562c83.pck",1331872],["piece-605ce2170a7a.pck",339920],["piece-1f49bc5c31b6.pck",122992],["piece-07ce22c46e5a.pck",1475920],["piece-45cc6f858cca.pck",1285344],["piece-57deaa18d13f.pck",4502208],["piece-8cec0233d111.pck",125232],["piece-fe3de7788e8f.pck",2485872],["piece-0d8bfda07443.pck",3126208],["piece-eaf8e76f9307.pck",663820]],"index-56f189b0144f.pck":[["piece-0c59c9ace044.pck",112],["piece-b40dcb24f3fd.pck",3920480],["piece-95851e77cdbb.pck",2404880],["piece-5a9d2f0a0080.pck",2643312],["piece-8421440b1ee4.pck",2895296],["piece-a07433dce58a.pck",2734016],["piece-46a5b3fd5608.pck",195808],["piece-bd690a9f7979.pck",2052976],["piece-0a1f69fa3894.pck",3497392],["piece-f2e29092144d.pck",335008],["piece-b654a4209902.pck",138832],["piece-a24c06efdce2.pck",93888],["piece-7588ebd37e61.pck",2838096],["piece-7b021d9dae4f.pck",5133536],["piece-25e85e2bd222.pck",5137232],["piece-add960d5929b.pck",2840096],["piece-18081560f962.pck",2600240],["piece-f276cbbe04b9.pck",777536],["piece-da47d4609542.pck",3729856],["piece-b45aae4597f1.pck",48944],["piece-28db00b87a23.pck",1334560],["piece-605ce2170a7a.pck",339920],["piece-2d0cd93cde46.pck",123440],["piece-07ce22c46e5a.pck",1475920],["piece-6c7a3080a16b.pck",1297152],["piece-57deaa18d13f.pck",4502208],["piece-3ada61147566.pck",126496],["piece-928f54d05b28.pck",2485872],["piece-0c6774a8f88c.pck",3126656],["piece-9218e1384c38.pck",217744],["piece-3470c18754a8.pck",669508]]},"ldbgStages":{"start":7,"boot":10,"face":12,"support":18,"farm":21,"dungeon":23,"hub":25,"rest":27}};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The shader pre-link (web/prelink.js) links nothing new while the engine
@@ -1104,8 +1341,11 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 	// calls done() still uncovers itself. Counted from the last word, because a
 	// cold browser's warm-up legitimately takes longer than this in all.
 	const READY_TIMEOUT_MS = 20000;
-	// And the longest it waits in all, however much progress it hears.
-	const READY_LIMIT_MS = 120000;
+	// And the longest it waits in all, however much progress it hears. Over the
+	// game's own limit (Main.COVER_MOVING_LIMIT_MSEC), so the game decides: at
+	// two minutes this lifted a slow computer's loading screen on a game half
+	// built (docs/PERF_AUDIT_BETA.md, F1).
+	const READY_LIMIT_MS = 420000;
 
 	let initializing = true;
 	let statusMode = '';
