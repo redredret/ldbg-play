@@ -55,7 +55,7 @@ class GodotPositionReportingProcessor extends AudioWorkletProcessor {
 			const input = inputs[0];
 			if (input.length > 0) {
 				this.position += input[0].length;
-				this.port.postMessage({ type: 'position', data: this.position });
+				this.unreported = (this.unreported || 0) + input[0].length; if (this.unreported >= 1024) { this.unreported = 0; this.port.postMessage({ type: 'position', data: this.position }); }
 			}
 		}
 
