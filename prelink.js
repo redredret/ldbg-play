@@ -564,6 +564,28 @@
 		state.skipped = 'sign-in relay';
 		return;
 	}
+	// An iPhone or an iPad (which calls itself a Mac, with a touch screen). Its
+	// browser shares no linked program between contexts, so the Worker's links
+	// save the engine nothing, and the second context and the kept copies took
+	// 130 MB more at the end of the loading bar, where the phone ended the page
+	// (docs/PHONES.md, "Does it load").
+	const device = typeof navigator === 'object' && navigator ? navigator : {};
+	const agent = String(device.userAgent || '');
+	if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && device.maxTouchPoints > 1)) {
+		state.skipped = 'iPhone or iPad';
+		return;
+	}
+	// Any other phone that closed the game in this tab once: the next try goes
+	// without the extra memory (the page's shell, showTouchNote). Either key, for
+	// this may run before the shell has moved one to the other.
+	try {
+		if (window.sessionStorage.getItem('ldbg.phone.playing') || window.sessionStorage.getItem('ldbg.phone.lost')) {
+			state.skipped = 'closed for memory before';
+			return;
+		}
+	} catch (err) {
+		// Storage can be blocked.
+	}
 	if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function') {
 		state.skipped = 'no worker canvas';
 		return;

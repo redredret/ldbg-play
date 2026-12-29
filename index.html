@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-Hu6Ucb9wCHqipPFP89V2P7s7pOm5YGQ/RFRhyHMpeq0=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-mpXaVWyNFH4yQgVHknaTuaTYgpzgByWyfB4BmzCm4/Y=' 'sha256-jhHlHpMCGYh50oQQKPt60SFoSv5dwGYkn0Ek5nN6N1c=' 'sha256-ISc+dFVdriI6YrALh0nH22RdBfh8j/EhISDuqGFcWbI='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-Ih3HkIjbBay0EMhMSiQZN8bebjMS+M7BwQ0WpqpNnjA='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-Hu6Ucb9wCHqipPFP89V2P7s7pOm5YGQ/RFRhyHMpeq0=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-IVHxHhHPP1BBYfnu8Eh3JUj/UmQxC4n/kPhc2F0d03Q=' 'sha256-jhHlHpMCGYh50oQQKPt60SFoSv5dwGYkn0Ek5nN6N1c=' 'sha256-GdlDhAnvxXlMePeHBND4ksC6dVnxTfe3VUk5lMJvcFo='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-Ih3HkIjbBay0EMhMSiQZN8bebjMS+M7BwQ0WpqpNnjA='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- What a search result and a pasted link show: the landing page's words
@@ -56,7 +56,7 @@
 		shader programs off the main thread while the game downloads (web/prelink.js).
 		The deploy names the manifest (tools/web_publish/fingerprint.mjs); a
 		local export has none and the script does nothing. -->
-		<script src="prelink.js?v=ce5b0f063618" data-manifest="prelink-2b191afc4616.json" async></script>
+		<script src="prelink.js?v=64626d8772b6" data-manifest="prelink-2b191afc4616.json" async></script>
 		<!--
 		LDBG's browser shell: Godot's default web shell with its loading overlay
 		replaced by the game's own -- the wordmark, with the five main-menu icons
@@ -771,6 +771,31 @@ if (window.LDBGTouch) {
 	window.addEventListener('beforeinstallprompt', function (event) {
 		event.preventDefault();
 	});
+	// The engine's memory has its room from the start. It grows by a fifth at a
+	// time, and an iPhone's browser grows it by copying it: both copies at once,
+	// over a gigabyte near the end of the loading bar, and the phone ended the
+	// page (docs/PHONES.md, "Does it load"). Room not yet used costs nothing.
+	// Refused, it grows as it always did.
+	const MEMORY_ROOM = 768 * 1048576;
+	['instantiate', 'instantiateStreaming'].forEach(function (name) {
+		const real = WebAssembly[name];
+		if (typeof real !== 'function') {
+			return;
+		}
+		WebAssembly[name] = function () {
+			return real.apply(WebAssembly, arguments).then(function (made) {
+				const memory = made.instance && made.instance.exports.memory;
+				if (memory && memory.buffer.byteLength < MEMORY_ROOM) {
+					try {
+						memory.grow((MEMORY_ROOM - memory.buffer.byteLength) / 65536);
+					} catch (err) {
+						console.warn('[memory] no room set aside: ' + err);
+					}
+				}
+				return made;
+			});
+		};
+	});
 	// Typing: the phone's keyboard covers the foot of the page, or on some phones
 	// makes the window that much shorter. A shorter window would lay the whole game
 	// out again, on its side at that, so it keeps the height it had while a field
@@ -940,7 +965,7 @@ if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-9073f6b28c70","mainPack":"index-d5d999a3502d.pck","experimentalVK":false,"fileSizes":{"index-9073f6b28c70.wasm":26350230,"index-d5d999a3502d.pck":61553196},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPieces":{"index-d5d999a3502d.pck":[["piece-9d13c053d471.pck",112],["piece-85a85544bc97.pck",4392416],["piece-01beb4a8d35c.pck",2372320],["piece-1af9688ad4ae.pck",2944960],["piece-a3967bf4cdc9.pck",2734960],["piece-5cc30a085364.pck",197328],["piece-e689bc730b36.pck",3937408],["piece-cff19616d269.pck",3884944],["piece-bede829f7007.pck",347296],["piece-b654a4209902.pck",138832],["piece-0f9ecff0b8c7.pck",93776],["piece-c56d3e57582b.pck",2948768],["piece-cde46e7b3ffb.pck",5149872],["piece-d0eaaa34574b.pck",5607232],["piece-8dc6602b1888.pck",2892864],["piece-07ce7efd34f6.pck",2861728],["piece-c488fb7fbf90.pck",805696],["piece-5aa2d8004afa.pck",3612208],["piece-b45aae4597f1.pck",48944],["piece-33fb2285000f.pck",1714944],["piece-b98b50e6d63d.pck",500928],["piece-a99d68669290.pck",123728],["piece-44f7ffd02132.pck",1252128],["piece-67cf7256d9ec.pck",1314112],["piece-3087065a8471.pck",4946624],["piece-9e4ab664e09c.pck",135712],["piece-4b19f9548775.pck",2487952],["piece-ed6f1390945e.pck",3412688],["piece-69694522d93a.pck",692716]]},"ldbgStages":{"start":6,"boot":9,"face":11,"support":17,"farm":20,"dungeon":22,"hub":24,"rest":26}};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-9073f6b28c70","mainPack":"index-d5d999a3502d.pck","experimentalVK":false,"fileSizes":{"index-9073f6b28c70.wasm":26350230,"patch-9252d63aade8.pck":244,"index-d5d999a3502d.pck":61553196,"index-9a607980bf5f.pck":61553020},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-9252d63aade8.pck","ldbgFull":"index-9a607980bf5f.pck","ldbgBase":"e73562d9aa7b80fd08ea6160dcfca2d5b9851159/65989286de83","ldbgPieces":{"index-d5d999a3502d.pck":[["piece-9d13c053d471.pck",112],["piece-85a85544bc97.pck",4392416],["piece-01beb4a8d35c.pck",2372320],["piece-1af9688ad4ae.pck",2944960],["piece-a3967bf4cdc9.pck",2734960],["piece-5cc30a085364.pck",197328],["piece-e689bc730b36.pck",3937408],["piece-cff19616d269.pck",3884944],["piece-bede829f7007.pck",347296],["piece-b654a4209902.pck",138832],["piece-0f9ecff0b8c7.pck",93776],["piece-c56d3e57582b.pck",2948768],["piece-cde46e7b3ffb.pck",5149872],["piece-d0eaaa34574b.pck",5607232],["piece-8dc6602b1888.pck",2892864],["piece-07ce7efd34f6.pck",2861728],["piece-c488fb7fbf90.pck",805696],["piece-5aa2d8004afa.pck",3612208],["piece-b45aae4597f1.pck",48944],["piece-33fb2285000f.pck",1714944],["piece-b98b50e6d63d.pck",500928],["piece-a99d68669290.pck",123728],["piece-44f7ffd02132.pck",1252128],["piece-67cf7256d9ec.pck",1314112],["piece-3087065a8471.pck",4946624],["piece-9e4ab664e09c.pck",135712],["piece-4b19f9548775.pck",2487952],["piece-ed6f1390945e.pck",3412688],["piece-69694522d93a.pck",692716]],"index-9a607980bf5f.pck":[["piece-bff5146b4fe5.pck",112],["piece-85a85544bc97.pck",4392416],["piece-01beb4a8d35c.pck",2372320],["piece-1af9688ad4ae.pck",2944960],["piece-a3967bf4cdc9.pck",2734960],["piece-13a1110ef92b.pck",197328],["piece-e689bc730b36.pck",3937408],["piece-cff19616d269.pck",3884944],["piece-4ee6fdf6d7b1.pck",347280],["piece-b654a4209902.pck",138832],["piece-7b23b27d4bea.pck",93776],["piece-c56d3e57582b.pck",2948768],["piece-cde46e7b3ffb.pck",5149872],["piece-d0eaaa34574b.pck",5607232],["piece-85e88f110286.pck",2892864],["piece-d70669aa3598.pck",2861760],["piece-5cb9d07fcd47.pck",805552],["piece-5aa2d8004afa.pck",3612208],["piece-b45aae4597f1.pck",48944],["piece-bbf3ad25a1b3.pck",1714944],["piece-b98b50e6d63d.pck",500928],["piece-0b862a8feb08.pck",123728],["piece-44f7ffd02132.pck",1252128],["piece-63926edba026.pck",1314096],["piece-3087065a8471.pck",4946624],["piece-0ba3c52f37ec.pck",135712],["piece-4b19f9548775.pck",2487952],["piece-f52a91dcfdb4.pck",3412656],["piece-8fd266cc9356.pck",692716]]},"ldbgStages":{"start":6,"boot":9,"face":11,"support":17,"farm":20,"dungeon":22,"hub":24,"rest":26}};
 // Typing in a chat or a search needs the phone's own keyboard.
 if (window.LDBGTouch) {
 	GODOT_CONFIG['experimentalVK'] = true;
@@ -1652,6 +1677,9 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 	// left or reloaded says so (pagehide). It is only told: the note stands before
 	// the download, so a phone that cannot hold the game never loads it in a loop.
 	const PLAYING_KEY = 'ldbg.phone.playing';
+	// For the rest of this tab's life: web/prelink.js then does without its extra
+	// memory, on any phone.
+	const LOST_KEY = 'ldbg.phone.lost';
 	function markPlaying(playing) {
 		try {
 			if (playing) {
@@ -1678,6 +1706,13 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 		document.getElementById('device-note-lost').hidden = !lost;
 		// Its files are still here: nothing is downloaded a second time.
 		document.getElementById('device-note-size').hidden = lost;
+		if (lost) {
+			try {
+				window.sessionStorage.setItem(LOST_KEY, '1');
+			} catch (err) {
+				// Read from there or it could not have been lost.
+			}
+		}
 		markPlaying(false);
 		const note = document.getElementById('device-note');
 		const load = document.getElementById('device-note-load');
