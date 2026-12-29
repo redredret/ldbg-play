@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-Hu6Ucb9wCHqipPFP89V2P7s7pOm5YGQ/RFRhyHMpeq0=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-cMxUyKd76P0eaNau5nYF3rtAAGQOTn/D+QrKrI0es5E=' 'sha256-rhOigM+/H3t3vyJn3gn4rkwm1GG19m3lr2r3jYlmnyg='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-8/vJjEvIePogmAxkEmVfPTYJt2+4Ir/ri/fqg+xDUXA='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+		<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-+TSsORrJfM6UlcTP5OW78QSqLkwW6HRxBl3m+oti5tU=' 'sha256-K1fbeScte1mEWv44+1tRVo/b/mdV2EHpZLMU/45aBf4=' 'sha256-/iCpl8ITmahiHMPWnImQi334xjsAcmG44G/kOohOskw=' 'sha256-Hu6Ucb9wCHqipPFP89V2P7s7pOm5YGQ/RFRhyHMpeq0=' 'sha256-M2Jo+1Vlgy5K9gpIxmzYf2VagZw+Pbz2ELGdIdR4qrM=' 'sha256-mpXaVWyNFH4yQgVHknaTuaTYgpzgByWyfB4BmzCm4/Y=' 'sha256-jhHlHpMCGYh50oQQKPt60SFoSv5dwGYkn0Ek5nN6N1c=' 'sha256-ISc+dFVdriI6YrALh0nH22RdBfh8j/EhISDuqGFcWbI='; style-src 'self' 'sha256-e/B6qhQlEQYacuQmN9AWBTUx5akc+4pzTO0kaxao/ME=' 'sha256-Ih3HkIjbBay0EMhMSiQZN8bebjMS+M7BwQ0WpqpNnjA='; img-src 'self' data: blob:; connect-src 'self' https://maincloud.spacetimedb.com wss://maincloud.spacetimedb.com https://auth.spacetimedb.com https://headless.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>LDBG</title>
 		<!-- What a search result and a pasted link show: the landing page's words
@@ -56,7 +56,7 @@
 		shader programs off the main thread while the game downloads (web/prelink.js).
 		The deploy names the manifest (tools/web_publish/fingerprint.mjs); a
 		local export has none and the script does nothing. -->
-		<script src="prelink.js?v=ce5b0f063618" data-manifest="prelink-0bfcac0b48fe.json" async></script>
+		<script src="prelink.js?v=ce5b0f063618" data-manifest="prelink-2b191afc4616.json" async></script>
 		<!--
 		LDBG's browser shell: Godot's default web shell with its loading overlay
 		replaced by the game's own -- the wordmark, with the five main-menu icons
@@ -93,6 +93,11 @@ body {
 	background-color: var(--night);
 	overflow: hidden;
 	touch-action: none;
+	/* A pull on the board is not a pull to reload, and a long press selects nothing. */
+	overscroll-behavior: none;
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
 }
 
 #canvas {
@@ -251,9 +256,8 @@ Content-Security-Policy allows no inline style (tools/web_glue/csp.mjs). */
 	opacity: 1;
 }
 
-/* A device with no fine pointer (a phone, a tablet) is told before the engine
-   downloads that the game needs a keyboard or a controller (GA-17 of
-   docs/GAME_AUDIT_2026_11.md), and may load it anyway. */
+/* A device with no fine pointer (a phone, a tablet) is told how large the game is
+   before any of it downloads, and starts it with a press (docs/PHONES.md). */
 #device-note {
 	position: absolute;
 	left: 50%;
@@ -281,14 +285,21 @@ Content-Security-Policy allows no inline style (tools/web_glue/csp.mjs). */
 	color: var(--gold);
 }
 
-#device-note-body {
-	margin: 0 0 14px;
+#device-note-body,
+#device-note-size,
+#device-note-lost {
+	margin: 0 0 8px;
 	font-size: 15px;
 	line-height: 1.35;
 	color: var(--ink);
 }
 
+#device-note-lost {
+	color: var(--gold);
+}
+
 #device-note-actions {
+	margin-top: 14px;
 	display: flex;
 	gap: 10px;
 	justify-content: center;
@@ -688,7 +699,7 @@ window.addEventListener('webglcontextlost', function (event) {
 		</script>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src="auth_config.js?v=535f389cf33a"></script><script src="spacetime_bridge.js?v=f294b974c8ce"></script>
+<script src="auth_config.js?v=535f389cf33a"></script><script src="spacetime_bridge.js?v=ec8fee6bae79"></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -722,15 +733,136 @@ window.addEventListener('webglcontextlost', function (event) {
 			<p id="loading-tip"></p>
 			<div id="status-notice"></div>
 			<div id="device-note" role="dialog" aria-labelledby="device-note-title" hidden>
-				<p id="device-note-title">LDBG needs a keyboard or controller</p>
-				<p id="device-note-body">Open it on a computer. There's no touch play yet, and the game is a large download.</p>
+				<p id="device-note-title">Ready to play?</p>
+				<p id="device-note-lost" hidden>The game closed. Your phone may have run out of memory. Closing other tabs can help.</p>
+				<p id="device-note-body">LDBG wasn't made for phones or tablets, so playing on one is experimental.</p>
+				<p id="device-note-size">The game is about 50 MB to download, so Wi-Fi is best. The first start takes a minute or so.</p>
 				<div id="device-note-actions">
-					<button id="device-note-load" type="button">Load anyway</button>
+					<button id="device-note-load" type="button">PLAY</button>
 					<a id="device-note-wiki" href="https://ldbg.net/wiki/">Read the wiki</a>
 				</div>
 			</div>
 		</div>
 
+		<script>
+// A phone or a tablet: a coarse pointer and no fine one. A browser that reports
+// neither (a headless one) is not one, so nothing that boots the build unattended
+// is held at the note. The game asks this answer too (TouchDevice).
+window.LDBGTouch = !!window.matchMedia
+	&& window.matchMedia('(any-pointer: coarse)').matches
+	&& !window.matchMedia('(any-pointer: fine)').matches;
+if (window.LDBGTouch) {
+	// A phone has two or three times the pixels an eye can tell apart at arm's
+	// length, and pays for each in memory, heat and frames: the game draws at two.
+	const sharpness = window.devicePixelRatio || 1;
+	if (sharpness > 2) {
+		Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return 2; } });
+	}
+	// What the phone's own menu puts on its home screen (tools/build_home_icon.mjs).
+	// Told to touch devices alone, so a computer's browser asks for none of it and
+	// offers to install nothing; and never offered here either.
+	[['manifest', 'home_icon/app.webmanifest'], ['apple-touch-icon', 'home_icon/icon-apple-180.png']].forEach(function (one) {
+		// The export writes an apple-touch-icon of its own; this one takes its place.
+		const link = document.querySelector('link[rel="' + one[0] + '"]') || document.createElement('link');
+		link.rel = one[0];
+		link.href = one[1];
+		document.head.appendChild(link);
+	});
+	window.addEventListener('beforeinstallprompt', function (event) {
+		event.preventDefault();
+	});
+	// Typing: the phone's keyboard covers the foot of the page, or on some phones
+	// makes the window that much shorter. A shorter window would lay the whole game
+	// out again, on its side at that, so it keeps the height it had while a field
+	// has the keyboard and for the moment the keyboard takes to go; and the game is
+	// lifted until the field can be seen (TypingRoom says where the field is).
+	const KEYBOARD_GOES_MS = 700;
+	const innerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+	let typedAt = -KEYBOARD_GOES_MS;
+	let wide = 0;
+	let tall = 0;
+	let foot = -1;
+	const isField = function (element) {
+		return !!element && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA');
+	};
+	const typing = function () {
+		if (isField(document.activeElement)) {
+			typedAt = performance.now();
+		}
+		return performance.now() - typedAt < KEYBOARD_GOES_MS;
+	};
+	if (innerHeight && innerHeight.get && innerHeight.configurable) {
+		Object.defineProperty(window, 'innerHeight', {
+			configurable: true,
+			get: function () {
+				const now = innerHeight.get.call(window);
+				if (window.innerWidth === wide && now < tall && typing()) {
+					return tall;
+				}
+				wide = window.innerWidth;
+				tall = now;
+				return now;
+			},
+		});
+	}
+	const lift = function () {
+		const canvas = document.getElementById('canvas');
+		const seen = window.visualViewport;
+		if (!canvas || !seen) {
+			return;
+		}
+		const under = foot < 0 ? 0 : foot * canvas.clientHeight + 12 - (seen.offsetTop + seen.height);
+		canvas.style.transform = under > 1 ? 'translateY(' + -Math.round(under) + 'px)' : '';
+	};
+	window.LDBGField = function (at) {
+		foot = at;
+		lift();
+	};
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', lift);
+		window.visualViewport.addEventListener('scroll', lift);
+	}
+	// The game says what its field holds whenever that changes. What the player
+	// just typed comes back as an echo; anything else is the game's own doing (a
+	// line that was sent, a name cut to length) and goes into the page's field.
+	let typed = [];
+	document.addEventListener('input', function (event) {
+		typed.push(event.target.value);
+	}, true);
+	window.LDBGFieldText = function (text) {
+		const field = document.querySelector('body > input');
+		const echo = typed.lastIndexOf(text);
+		typed = echo < 0 ? [] : typed.slice(echo + 1);
+		if (field && echo < 0 && field.value !== text) {
+			field.value = text;
+		}
+	};
+	// An iPhone gives its keyboard only to a field focused by the tap itself, and
+	// the engine focuses its own a frame after the finger lifts: so the game says
+	// that the finger is on a field, and the engine's is focused as it lifts.
+	let onField = false;
+	window.LDBGFieldTouched = function () {
+		onField = true;
+	};
+	document.addEventListener('touchstart', function () {
+		onField = false;
+	}, true);
+	document.addEventListener('touchend', function () {
+		const field = document.querySelector('body > input');
+		if (!onField || !field) {
+			return;
+		}
+		field.disabled = false;
+		field.style.display = 'block';
+		field.focus();
+	}, true);
+	// It may have moved the page to show the field, and does not always move it back.
+	document.addEventListener('focusout', function () {
+		typed = [];
+		window.scrollTo(0, 0);
+	});
+}
+		</script>
 		<script>
 // The loading tips (the owner's pick FH-10, 2026-12-21): one short line at a
 // time, changing every few seconds. They are here, in the page, so they wait for
@@ -758,6 +890,11 @@ const LOADING_TIPS = [
 	'You can change every key in Settings.',
 ];
 // </tips>
+if (window.LDBGTouch) {
+	// The two that speak of keys.
+	LOADING_TIPS[LOADING_TIPS.indexOf('Save a piece for later with the HOLD key.')] = 'Flick a piece up to hold it for later.';
+	LOADING_TIPS[LOADING_TIPS.indexOf('You can change every key in Settings.')] = 'You can change how you play by touch in Settings.';
+}
 (function () {
 	const EVERY_MS = 6000;
 	const FADE_MS = 320;
@@ -774,6 +911,9 @@ const LOADING_TIPS = [
 		// Storage can be blocked; the basics first, then.
 	}
 	const show = function () {
+		if (!note.hidden) {
+			return;
+		}
 		tip.textContent = LOADING_TIPS[at % LOADING_TIPS.length];
 		at += 1;
 		tip.classList.add('shown');
@@ -800,7 +940,11 @@ if (window.LDBGFramed) {
 	// Inside another site's frame: the game does not start (the frame guard, above).
 	throw new Error('LDBG does not run inside another page.');
 }
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-9073f6b28c70","mainPack":"index-5d0da5b70d12.pck","experimentalVK":false,"fileSizes":{"index-9073f6b28c70.wasm":26350230,"patch-2c09991539a3.pck":2863304,"index-5d0da5b70d12.pck":59825448,"index-8144bd854ee1.pck":60679240},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPatch":"patch-2c09991539a3.pck","ldbgFull":"index-8144bd854ee1.pck","ldbgBase":"8f15bc5cd77554abcecd5c7c556dad3f80fd542f/480c2175dacd","ldbgPieces":{"index-5d0da5b70d12.pck":[["piece-90ad87aeda1a.pck",112],["piece-ec4f44259dcb.pck",4373744],["piece-120a3b99d185.pck",2292288],["piece-8421440b1ee4.pck",2895296],["piece-a07433dce58a.pck",2734016],["piece-030da6b61fbf.pck",196064],["piece-e9843e28a00c.pck",4002128],["piece-36180260e7a5.pck",3875984],["piece-5d4963610679.pck",347040],["piece-b654a4209902.pck",138832],["piece-7b23b27d4bea.pck",93776],["piece-5797b7b0c724.pck",2838480],["piece-7b021d9dae4f.pck",5133536],["piece-3431001720cd.pck",5366064],["piece-3a5fff31d6e3.pck",2878672],["piece-4b965546ea8d.pck",2696880],["piece-95112b604823.pck",783136],["piece-8778da81eee7.pck",3604368],["piece-b45aae4597f1.pck",48944],["piece-1f1817799874.pck",1334064],["piece-ed04023e2b11.pck",248672],["piece-a9562be3575d.pck",121792],["piece-bb298dd81e7f.pck",1503872],["piece-bde7f7356fc7.pck",1274064],["piece-3f9c82f1f1b9.pck",4610800],["piece-1cc7a3ed777c.pck",134880],["piece-0fcd82bf5004.pck",2489936],["piece-57cef68f131e.pck",3136432],["piece-14a557b6c118.pck",671576]],"index-8144bd854ee1.pck":[["piece-e11679477cfb.pck",112],["piece-ec4f44259dcb.pck",4373744],["piece-84a0e71b592a.pck",2298576],["piece-8421440b1ee4.pck",2895296],["piece-a07433dce58a.pck",2734016],["piece-945ee5e86542.pck",196480],["piece-e9843e28a00c.pck",4002128],["piece-b972bd7da755.pck",3881328],["piece-d63f25b893de.pck",348000],["piece-b654a4209902.pck",138832],["piece-7b23b27d4bea.pck",93776],["piece-5797b7b0c724.pck",2838480],["piece-7b021d9dae4f.pck",5133536],["piece-3431001720cd.pck",5366064],["piece-eb3fcd682b94.pck",2879392],["piece-6b061380fbc3.pck",2710992],["piece-9cb6fa18efbd.pck",781328],["piece-430b2bd7582f.pck",3606720],["piece-b45aae4597f1.pck",48944],["piece-2d28616c9558.pck",1516544],["piece-ed04023e2b11.pck",248672],["piece-56f812e884cf.pck",121792],["piece-bb298dd81e7f.pck",1503872],["piece-557f8d2944ee.pck",1255440],["piece-3f9c82f1f1b9.pck",4610800],["piece-549453586659.pck",133744],["piece-0fcd82bf5004.pck",2489936],["piece-5ecd746f4403.pck",3136288],["piece-e711c4c0df3e.pck",655920],["piece-fe5023ce966c.pck",678488]]},"ldbgStages":{"start":6,"boot":9,"face":11,"support":17,"farm":20,"dungeon":22,"hub":24,"rest":26}};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-9073f6b28c70","mainPack":"index-d5d999a3502d.pck","experimentalVK":false,"fileSizes":{"index-9073f6b28c70.wasm":26350230,"index-d5d999a3502d.pck":61553196},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"ldbgPieces":{"index-d5d999a3502d.pck":[["piece-9d13c053d471.pck",112],["piece-85a85544bc97.pck",4392416],["piece-01beb4a8d35c.pck",2372320],["piece-1af9688ad4ae.pck",2944960],["piece-a3967bf4cdc9.pck",2734960],["piece-5cc30a085364.pck",197328],["piece-e689bc730b36.pck",3937408],["piece-cff19616d269.pck",3884944],["piece-bede829f7007.pck",347296],["piece-b654a4209902.pck",138832],["piece-0f9ecff0b8c7.pck",93776],["piece-c56d3e57582b.pck",2948768],["piece-cde46e7b3ffb.pck",5149872],["piece-d0eaaa34574b.pck",5607232],["piece-8dc6602b1888.pck",2892864],["piece-07ce7efd34f6.pck",2861728],["piece-c488fb7fbf90.pck",805696],["piece-5aa2d8004afa.pck",3612208],["piece-b45aae4597f1.pck",48944],["piece-33fb2285000f.pck",1714944],["piece-b98b50e6d63d.pck",500928],["piece-a99d68669290.pck",123728],["piece-44f7ffd02132.pck",1252128],["piece-67cf7256d9ec.pck",1314112],["piece-3087065a8471.pck",4946624],["piece-9e4ab664e09c.pck",135712],["piece-4b19f9548775.pck",2487952],["piece-ed6f1390945e.pck",3412688],["piece-69694522d93a.pck",692716]]},"ldbgStages":{"start":6,"boot":9,"face":11,"support":17,"farm":20,"dungeon":22,"hub":24,"rest":26}};
+// Typing in a chat or a search needs the phone's own keyboard.
+if (window.LDBGTouch) {
+	GODOT_CONFIG['experimentalVK'] = true;
+}
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 // The shader pre-link (web/prelink.js) links nothing new while the engine
@@ -1503,20 +1647,38 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 		initializing = false;
 	}
 
-	// A phone or a tablet: a coarse pointer and no fine one (GA-17). A browser that
-	// reports neither (a headless one) is not asked, so nothing that boots the
-	// build unattended is held here.
-	function needsKeyboardNote() {
-		if (!window.matchMedia) {
+	// Whether the game was up in this tab when the page went without being left:
+	// the phone took it back for memory, or the browser fell over. A page that is
+	// left or reloaded says so (pagehide). It is only told: the note stands before
+	// the download, so a phone that cannot hold the game never loads it in a loop.
+	const PLAYING_KEY = 'ldbg.phone.playing';
+	function markPlaying(playing) {
+		try {
+			if (playing) {
+				window.sessionStorage.setItem(PLAYING_KEY, '1');
+			} else {
+				window.sessionStorage.removeItem(PLAYING_KEY);
+			}
+		} catch (err) {
+			// Storage can be blocked; the note then says nothing of it.
+		}
+	}
+	function wasLost() {
+		try {
+			return window.sessionStorage.getItem(PLAYING_KEY) === '1';
+		} catch (err) {
 			return false;
 		}
-		return window.matchMedia('(any-pointer: coarse)').matches
-			&& !window.matchMedia('(any-pointer: fine)').matches;
 	}
 
-	// The note, before anything large downloads: Load anyway starts the boot,
-	// the wiki link reads about the game instead.
-	function showKeyboardNote(boot) {
+	// The note, before anything large downloads: PLAY starts the boot, the wiki
+	// link reads about the game instead.
+	function showTouchNote(boot) {
+		const lost = wasLost();
+		document.getElementById('device-note-lost').hidden = !lost;
+		// Its files are still here: nothing is downloaded a second time.
+		document.getElementById('device-note-size').hidden = lost;
+		markPlaying(false);
 		const note = document.getElementById('device-note');
 		const load = document.getElementById('device-note-load');
 		// The overlay stays hidden until a status mode shows it: shown here, with
@@ -1527,6 +1689,13 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 		load.addEventListener('click', function () {
 			note.hidden = true;
 			loader.style.display = '';
+			markPlaying(true);
+			window.addEventListener('pagehide', function () {
+				markPlaying(false);
+			});
+			window.addEventListener('pageshow', function () {
+				markPlaying(true);
+			});
 			boot();
 		}, { once: true });
 	}
@@ -1568,7 +1737,7 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 		}
 	} else {
 		// Everything below downloads the engine and the game: on a device with no
-		// fine pointer, only once the player has chosen to (GA-17).
+		// fine pointer, only once the player has chosen to.
 		const boot = function () {
 			setStatusMode('progress');
 			// The patch, when the deploy names one: fetched beside the base, checked
@@ -1683,8 +1852,8 @@ function openPack(list, stages, moved, failed, tool, engineIn) {
 				maybeReveal();
 			}, displayFailureNotice);
 		};
-		if (needsKeyboardNote()) {
-			showKeyboardNote(boot);
+		if (window.LDBGTouch) {
+			showTouchNote(boot);
 		} else {
 			boot();
 		}
